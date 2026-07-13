@@ -1,29 +1,43 @@
 // Data access seam: sync now, async-swappable later (e.g. once a real API
 // backs this app, these signatures can return Promises without call-site
 // changes if callers already `await` — for now they are plain sync reads).
+//
+// Objective-related selectors are pure functions over an `objectives` array
+// rather than importing the mock data directly, because objectives are
+// mutable session state (`ObjectivesSessionProvider`) — every reader needs
+// to see the same live-evaluated/self-locked data.
 import { EMPLOYEES } from "./employees";
-import { OBJECTIVES } from "./objectives";
-import { RECEIVED_EVALUATIONS, TEAM_EVALUATIONS } from "./evaluations";
-import type { Employee, Objective, ObjectiveStatus, ReceivedEvaluation, TeamEvaluation } from "@/lib/types";
+import { pctStatus, objAchieved } from "./objective-status";
+import type { Employee, Objective, ObjectiveCategory, ObjectiveStatus } from "@/lib/types";
 
-/** All objectives owned by the given person's display name. */
-export function getObjectivesByOwner(name: string): Objective[] {
-  return OBJECTIVES.filter((o) => o.owner === name);
+/** Objectives owned by the given person's display name, optionally scoped to one period. */
+export function objectivesByOwner(objectives: Objective[], name: string, period?: string): Objective[] {
+  return objectives.filter((o) => o.owner === name && (period === undefined || o.period === period));
+}
+
+/** Objectives scoped to a single half-year period. */
+export function objectivesForPeriod(objectives: Objective[], period: string): Objective[] {
+  return objectives.filter((o) => o.period === period);
+}
+
+/** Split a list into just the org or personal objectives. */
+export function objectivesByCategory(objectives: Objective[], category: ObjectiveCategory): Objective[] {
+  return objectives.filter((o) => o.category === category);
+}
+
+/** How many of `owner`'s objectives in `period` fall under `category` — for cap checks. */
+export function countByCategory(
+  objectives: Objective[],
+  owner: string,
+  period: string,
+  category: ObjectiveCategory,
+): number {
+  return objectives.filter((o) => o.owner === owner && o.period === period && o.category === category).length;
 }
 
 /** All employees belonging to a department. */
 export function getTeam(dept: string): Employee[] {
   return EMPLOYEES.filter((e) => e.dept === dept);
-}
-
-/** The finalized evaluation a person has received, if any. */
-export function getReceivedEvaluation(name: string): ReceivedEvaluation | undefined {
-  return RECEIVED_EVALUATIONS[name];
-}
-
-/** Subjects a leader can evaluate (team + peer leaders). */
-export function getTeamEvaluations(): TeamEvaluation[] {
-  return TEAM_EVALUATIONS;
 }
 
 /** Top `n` employees by score, descending. */
@@ -36,7 +50,7 @@ export function lowPerformers(threshold: number): Employee[] {
   return EMPLOYEES.filter((e) => e.score <= threshold);
 }
 
-/** Count of objectives per status, for donut/insight-bar breakdowns. */
+/** Count of objectives per derived status, for donut/insight-bar breakdowns. */
 export function statusMix(objs: Objective[]): Record<ObjectiveStatus, number> {
   const mix: Record<ObjectiveStatus, number> = {
     "on-track": 0,
@@ -45,7 +59,7 @@ export function statusMix(objs: Objective[]): Record<ObjectiveStatus, number> {
     draft: 0,
   };
   for (const o of objs) {
-    mix[o.status] += 1;
+    mix[pctStatus(objAchieved(o))] += 1;
   }
   return mix;
 }

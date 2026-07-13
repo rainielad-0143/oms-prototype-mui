@@ -3,21 +3,28 @@ import { PersonCell } from "@/app/components/ui/person-cell";
 import { SectionCard } from "@/app/components/ui/section-card";
 import { Tag } from "@/app/components/ui/tag";
 import { Badge } from "@/app/components/ui/badge";
-import type { TeamEvaluation } from "@/lib/types";
+import type { TeamMember } from "@/lib/types";
+
+export type MemberEvalCount = { evaluated: number; total: number };
 
 export type TeamListProps = {
-  team: TeamEvaluation[];
+  team: TeamMember[];
+  /** Current-period evaluated/total objective counts, keyed by member name. */
+  counts: Record<string, MemberEvalCount>;
   selectedIndex: number;
   onSelect: (index: number) => void;
 };
 
-/** Port of prototype `statusBadgeFor` — status badge for a `TeamEvaluation`. */
-function StatusBadge({ member }: { member: TeamEvaluation }) {
-  if (member.status === "finalized") {
-    return <Badge tone="green" label={`Finalized ${member.score}`} />;
+/** Port of prototype `statusBadgeFor` — evaluated-count badge for a member. */
+function StatusBadge({ count }: { count: MemberEvalCount | undefined }) {
+  if (!count || count.total === 0) {
+    return <Badge tone="gray" label="No objectives" />;
   }
-  if (member.status === "in-progress") {
-    return <Badge tone="amber" label="In progress" />;
+  if (count.evaluated === count.total) {
+    return <Badge tone="green" label="Complete" />;
+  }
+  if (count.evaluated > 0) {
+    return <Badge tone="amber" label={`${count.evaluated}/${count.total} evaluated`} />;
   }
   return <Badge tone="gray" label="Not started" />;
 }
@@ -27,7 +34,7 @@ function StatusBadge({ member }: { member: TeamEvaluation }) {
  * row is highlighted; row click or "Give Feedback" button both select.
  * Port of prototype `teamView` rows.
  */
-export function TeamList({ team, selectedIndex, onSelect }: TeamListProps) {
+export function TeamList({ team, counts, selectedIndex, onSelect }: TeamListProps) {
   if (team.length === 0) {
     return (
       <SectionCard title="Your Team">
@@ -68,7 +75,7 @@ export function TeamList({ team, selectedIndex, onSelect }: TeamListProps) {
                 {member.peerLeader && <Tag>Leader</Tag>}
               </Stack>
               <Stack direction="row" spacing={1.25} sx={{ alignItems: "center", flexShrink: 0 }}>
-                <StatusBadge member={member} />
+                <StatusBadge count={counts[member.name]} />
                 <Button
                   size="small"
                   variant="outlined"
