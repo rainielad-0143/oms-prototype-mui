@@ -34,11 +34,13 @@ export function Sidebar({ onNavigate }: SidebarProps) {
   return (
     <Stack sx={{ height: "100%", width: SIDEBAR_WIDTH, px: 1.75, py: 2.25, justifyContent: "space-between" }}>
       <Box>
-        <Stack direction="row" spacing={1.25} sx={{ alignItems: "center", px: 1, pb: 2.5 }}>
-          <Typography component="span" sx={{ color: "secondary.main", fontSize: 20, lineHeight: 1 }}>
+        <Stack direction="row" spacing={1.25} sx={{ alignItems: "flex-start", px: 1, pb: 2.5 }}>
+          <Typography component="span" sx={{ color: "secondary.main", fontSize: 20, lineHeight: 1, flexShrink: 0 }}>
             ◆
           </Typography>
-          <Typography sx={{ fontWeight: 700, fontSize: 18, letterSpacing: "-0.02em" }}>Titan</Typography>
+          <Typography sx={{ fontWeight: 700, fontSize: 13, lineHeight: 1.25, letterSpacing: 0 }}>
+            Sun PH Objective Monitoring System (OBS)
+          </Typography>
         </Stack>
         <Typography
           sx={{

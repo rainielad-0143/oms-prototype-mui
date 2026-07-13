@@ -21,9 +21,9 @@ type ChatMessage = {
 const BOT_REPLY_DELAY_MS = 350;
 
 const LEADER_GREETING =
-  "Hi! I'm your Titan AI assistant. Ask me about your team's performance, objectives, or activity. Try a suggestion below.";
+  "Hi! I'm your OBS AI assistant. Ask me about your team's performance, objectives, or activity. Try a suggestion below.";
 const EMPLOYEE_GREETING =
-  "Hi! I'm your Titan AI assistant. I can answer questions about your own performance and objectives. Try a suggestion below.";
+  "Hi! I'm your OBS AI assistant. I can answer questions about your own performance and objectives. Try a suggestion below.";
 
 /**
  * Mocked chat assistant. Port of prototype `Views.ai` chat markup +

@@ -3,18 +3,21 @@
 import React from "react";
 import { ThemeModeProvider } from "./theme-mode-provider";
 import { RoleProvider } from "./role-provider";
+import { ObjectivesSessionProvider } from "./objectives-session-provider";
 import { FeedbackSessionProvider } from "./feedback-session-provider";
 
 type AppProvidersProps = {
   children: React.ReactNode;
 };
 
-/** Composes every client-side provider the app needs (theme + role + feedback session). */
+/** Composes every client-side provider the app needs (theme + role + objectives + feedback session). */
 export const AppProviders = ({ children }: AppProvidersProps) => {
   return (
     <ThemeModeProvider>
       <RoleProvider>
-        <FeedbackSessionProvider>{children}</FeedbackSessionProvider>
+        <ObjectivesSessionProvider>
+          <FeedbackSessionProvider>{children}</FeedbackSessionProvider>
+        </ObjectivesSessionProvider>
       </RoleProvider>
     </ThemeModeProvider>
   );

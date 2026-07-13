@@ -9,9 +9,11 @@ import { Sparkline } from "@/app/components/ui/charts/sparkline";
 import { InsightBar } from "@/app/components/ui/charts/insight-bar";
 import { ObjectiveProgressRows } from "@/app/components/analytics/objective-progress-rows";
 import { objectiveStatusSegments } from "@/app/components/analytics/status-mix-segments";
-import { getObjectivesByOwner } from "@/lib/data/selectors";
+import { objectivesByOwner } from "@/lib/data/selectors";
+import { objAchieved } from "@/lib/data/objective-status";
 import { TREND_6M } from "@/lib/data";
 import { useCurrentUser } from "@/lib/hooks/use-current-user";
+import { useObjectivesSession } from "@/app/providers/objectives-session-provider";
 
 /**
  * Employee — personal analytics. Port of prototype `employeeAnalytics()`.
@@ -21,10 +23,11 @@ import { useCurrentUser } from "@/lib/hooks/use-current-user";
 export function EmployeeAnalytics() {
   const theme = useTheme();
   const currentUser = useCurrentUser();
-  const mine = getObjectivesByOwner(currentUser.name);
-  const activeCount = mine.filter((o) => o.status !== "completed").length;
-  const avgProgress = mine.length
-    ? Math.round(mine.reduce((sum, o) => sum + o.progress, 0) / mine.length)
+  const { objectives, period } = useObjectivesSession();
+  const mine = objectivesByOwner(objectives, currentUser.name, period);
+  const activeCount = mine.filter((o) => objAchieved(o) < 100).length;
+  const avgAchieved = mine.length
+    ? Math.round(mine.reduce((sum, o) => sum + objAchieved(o), 0) / mine.length)
     : 0;
   const segments = objectiveStatusSegments(mine, theme);
   const trendValues = TREND_6M.map((t) => t.value);
@@ -34,13 +37,13 @@ export function EmployeeAnalytics() {
     <Stack spacing={2}>
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <StatTile label="Overall Score" value="88" delta="+4 vs last Q" up />
+          <StatTile label="Overall Score" value="88" delta="+4 vs last H" up />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatTile label="Active Objectives" value={String(activeCount)} />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <StatTile label="Avg Progress" value={`${avgProgress}%`} />
+          <StatTile label="Avg Achievement" value={`${avgAchieved}%`} />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatTile label="Peer Rating" value="4.4" delta="+0.3" up />
@@ -60,7 +63,7 @@ export function EmployeeAnalytics() {
         </Grid>
       </Grid>
 
-      <SectionCard title="Objective Progress" hint={`${mine.length} objectives · Q3 2026`}>
+      <SectionCard title="Objective Progress" hint={`${mine.length} objectives · ${period}`}>
         <ObjectiveProgressRows objectives={mine} />
       </SectionCard>
     </Stack>

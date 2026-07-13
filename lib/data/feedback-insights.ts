@@ -2,28 +2,29 @@
 // `renderInsights` (views-reviews.js) minus the DOM rendering: gathers
 // AI-observable facts about a team member's objectives so a leader can write
 // their own feedback informed by real data — the AI never drafts feedback.
-import { getObjectivesByOwner } from "@/lib/data/selectors";
+import { objectivesByOwner } from "@/lib/data/selectors";
+import { pctStatus } from "@/lib/data/objective-status";
+import type { Objective } from "@/lib/types";
 
 /**
- * Build the ordered list of fact bullets for a subject: objective count +
- * average progress, on-track/at-risk counts, one line per objective, then up
- * to 6 evidence bullets pulled across all of their objectives. Returns `[]`
- * when the subject has no objectives yet (caller renders an empty state).
+ * Build the ordered list of fact bullets for a subject's CURRENT-period
+ * objectives: count + average self-reported achievement, on/at-risk counts,
+ * one line per objective (from `selfReport`), then up to 6 evidence bullets.
+ * Returns `[]` when the subject has no current-period objectives yet
+ * (caller renders an empty state).
  */
-export function buildInsights(subjectName: string): string[] {
-  const objectives = getObjectivesByOwner(subjectName);
-  if (objectives.length === 0) return [];
+export function buildInsights(objectives: Objective[], subjectName: string, period: string): string[] {
+  const mine = objectivesByOwner(objectives, subjectName, period);
+  if (mine.length === 0) return [];
 
-  const avgProgress = Math.round(
-    objectives.reduce((sum, o) => sum + o.progress, 0) / objectives.length,
-  );
-  const onTrack = objectives.filter((o) => o.status === "on-track").length;
-  const atRisk = objectives.filter((o) => o.status === "at-risk").length;
+  const avgSelf = Math.round(mine.reduce((sum, o) => sum + o.selfPercent, 0) / mine.length);
+  const onTrack = mine.filter((o) => pctStatus(o.selfPercent) === "on-track").length;
+  const atRisk = mine.filter((o) => pctStatus(o.selfPercent) === "at-risk").length;
 
   return [
-    `${objectives.length} active objective${objectives.length === 1 ? "" : "s"} · average progress ${avgProgress}%`,
+    `${mine.length} active objective${mine.length === 1 ? "" : "s"} · average self-reported achievement ${avgSelf}%`,
     `${onTrack} on track · ${atRisk} at risk`,
-    ...objectives.map((o) => `${o.title}: ${o.progress}% (${o.status.replace("-", " ")})`),
-    ...objectives.flatMap((o) => o.evidence.map((e) => `${e.text} — ${e.src}`)).slice(0, 6),
+    ...mine.map((o) => `${o.title}: ${o.selfPercent}% — ${o.selfReport}`),
+    ...mine.flatMap((o) => o.evidence.map((e) => `${e.text} — ${e.src}`)).slice(0, 6),
   ];
 }

@@ -10,7 +10,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Titan — Sign in",
+  title: "OBS — Sign in",
   description: "Performance management, minus the busywork.",
 };
 

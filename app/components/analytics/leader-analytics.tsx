@@ -22,8 +22,9 @@ import { statusToTone } from "@/app/components/analytics/objective-progress-rows
 import { objectiveStatusSegments } from "@/app/components/analytics/status-mix-segments";
 import { bandColor } from "@/app/components/analytics/band-colors";
 import { PersonRowList } from "@/app/components/analytics/person-row-list";
-import { getTeam, topPerformers, lowPerformers } from "@/lib/data/selectors";
-import { OBJECTIVES, DEPARTMENTS, DISTRIBUTION, PEER_REVIEWS } from "@/lib/data";
+import { getTeam, topPerformers, lowPerformers, objectivesForPeriod } from "@/lib/data/selectors";
+import { DEPARTMENTS, DISTRIBUTION, PEER_REVIEWS } from "@/lib/data";
+import { useObjectivesSession } from "@/app/providers/objectives-session-provider";
 
 const ENGINEERING = "Engineering";
 
@@ -39,9 +40,10 @@ function ScoreBadge({ score, tone }: { score: number; tone: "green" | "red" }) {
  */
 export function LeaderAnalytics() {
   const theme = useTheme();
+  const { objectives, period } = useObjectivesSession();
   const team = getTeam(ENGINEERING);
   const attention = team.filter((e) => e.status === "at-risk" || e.trend === "down");
-  const statusSegments = objectiveStatusSegments(OBJECTIVES, theme);
+  const statusSegments = objectiveStatusSegments(objectivesForPeriod(objectives, period), theme);
   const distribution = DISTRIBUTION.map((d) => ({
     label: d.band,
     value: d.count,

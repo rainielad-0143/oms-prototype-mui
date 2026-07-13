@@ -10,8 +10,6 @@ export type Trend = "up" | "down" | "flat";
 
 export type PeerReviewStatus = "pending" | "completed";
 
-export type TeamEvalStatus = "in-progress" | "not-started" | "finalized";
-
 export type EvidenceSource = "GitHub" | "Backlog" | "Slack";
 
 export type Department = {
@@ -32,28 +30,31 @@ export type Employee = {
   status: ObjectiveStatus;
 };
 
-export type Criterion = {
-  text: string;
-  done: boolean;
-};
-
 export type Evidence = {
   src: EvidenceSource;
   text: string;
 };
 
+export type ObjectiveCategory = "organization" | "personal";
+
+/**
+ * Achievement/status are derived (`objAchieved`/`pctStatus` in
+ * `lib/data/objective-status.ts`), never stored — `managerPercent` is the
+ * single source of truth for whether an objective has been evaluated, which
+ * also locks the owner's self-assessment (see `isSelfEditable`).
+ */
 export type Objective = {
   id: number;
   title: string;
   owner: string;
   ownerInitials: string;
-  weight: number;
-  progress: number;
-  status: ObjectiveStatus;
-  target: string;
+  category: ObjectiveCategory;
   period: string;
   description: string;
-  criteria: Criterion[];
+  selfPercent: number;
+  selfReport: string;
+  managerPercent: number | null;
+  managerComment: string;
   evidence: Evidence[];
 };
 
@@ -69,43 +70,11 @@ export type PeerReview = {
   note?: string;
 };
 
-export type ManagerSuggestion = {
-  id: number;
-  text: string;
-  tone: "strength" | "improvement";
-};
-
-export type ManagerReview = {
-  subject: string;
-  subjectInitials: string;
-  period: string;
-  aiScore: number;
-  suggestions: ManagerSuggestion[];
-};
-
-export type EvaluationHistoryEntry = {
-  evaluator: string;
-  period: string;
-  finalScore: number;
-  finalizedOn: string;
-  summary: string;
-  strengths: string[];
-  improvements: string[];
-  comments: string;
-};
-
-export type ReceivedEvaluation = EvaluationHistoryEntry & {
-  evaluatorRole: string;
-  status: "finalized";
-  history: EvaluationHistoryEntry[];
-};
-
-export type TeamEvaluation = {
+/** Roster of subjects a leader can give feedback to (team + peer leaders). */
+export type TeamMember = {
   name: string;
   initials: string;
   role: string;
-  status: TeamEvalStatus;
-  score: number | null;
   peerLeader?: boolean;
 };
 

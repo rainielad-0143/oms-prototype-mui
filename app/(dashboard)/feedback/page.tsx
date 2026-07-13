@@ -8,42 +8,34 @@ import { TeamList } from "@/app/components/feedback/team-list";
 import { MemberObjectives } from "@/app/components/feedback/member-objectives";
 import { FeedbackEditor } from "@/app/components/feedback/feedback-editor";
 import { ScheduleCard } from "@/app/components/feedback/schedule-card";
+import { CreateOrgObjectiveDialog } from "@/app/components/feedback/create-org-objective-dialog";
 import { ObjectiveDetailDialog } from "@/app/components/objectives/objective-detail-dialog";
 import { useToast } from "@/app/components/ui/app-dialog";
 import { useRole } from "@/app/providers/role-provider";
 import { useFeedbackSession } from "@/app/providers/feedback-session-provider";
-import { getObjectivesByOwner } from "@/lib/data/selectors";
-import { GOOGLE_CAL, TEAM_EVALUATIONS } from "@/lib/data/evaluations";
+import { useObjectivesSession } from "@/app/providers/objectives-session-provider";
+import { objectivesByOwner } from "@/lib/data/selectors";
+import { GOOGLE_CAL, TEAM_ROSTER } from "@/lib/data/evaluations";
 import { fmtDateTime } from "@/lib/format";
 
 /**
- * "Feedback" — leader gives/finalizes feedback for their team. Leader-only:
- * an employee landing here (direct nav) is redirected to "My Feedback".
- * Owns all giving-feedback state in-memory (session only, prototype parity).
- * Port of prototype `Views.feedback` / `teamView` / `ReviewState`.
+ * "Feedback" — leader gives per-objective evaluations to their team.
+ * Leader-only: an employee landing here (direct nav) is redirected to
+ * "My Feedback". Port of prototype `Views.feedback` / `teamView`.
  */
 export default function FeedbackPage() {
   const { role, hydrated } = useRole();
   const router = useRouter();
   const { showToast, toastElement } = useToast();
 
-  const {
-    team,
-    scheduled,
-    googleConnected,
-    finalizeMember,
-    addScheduled,
-    removeScheduled,
-    toggleGoogleConnected,
-  } = useFeedbackSession();
+  const { scheduled, googleConnected, addScheduled, removeScheduled, toggleGoogleConnected } =
+    useFeedbackSession();
+  const { objectives, period, setManagerEvaluation, addOrganizationObjective } = useObjectivesSession();
 
   const [subjectIdx, setSubjectIdx] = useState(0);
   const [insightsShown, setInsightsShown] = useState(false);
-  const [overrideScore, setOverrideScore] = useState(
-    () => (TEAM_EVALUATIONS[0]?.score != null ? String(TEAM_EVALUATIONS[0].score) : ""),
-  );
-  const [feedbackText, setFeedbackText] = useState("");
   const [selectedObjectiveId, setSelectedObjectiveId] = useState<number | null>(null);
+  const [addOrgOpen, setAddOrgOpen] = useState(false);
 
   // Page-level leader guard (belt-and-suspenders alongside AppShell's route
   // guard). Redirect is a side effect, not a render-time call — avoids
@@ -60,29 +52,30 @@ export default function FeedbackPage() {
     return null;
   }
 
-  const subject = team[subjectIdx];
-  const subjectObjectives = subject ? getObjectivesByOwner(subject.name) : [];
+  const counts = Object.fromEntries(
+    TEAM_ROSTER.map((m) => {
+      const memberObjectives = objectivesByOwner(objectives, m.name, period);
+      return [m.name, { evaluated: memberObjectives.filter((o) => o.managerPercent != null).length, total: memberObjectives.length }];
+    }),
+  );
+
+  const subject = TEAM_ROSTER[subjectIdx];
+  const subjectObjectives = subject ? objectivesByOwner(objectives, subject.name, period) : [];
 
   const selectSubject = (idx: number) => {
     setSubjectIdx(idx);
     setInsightsShown(false);
-    setFeedbackText("");
-    const member = team[idx];
-    setOverrideScore(member?.score != null ? String(member.score) : "");
   };
 
-  const handleFinalize = () => {
-    const score = Number(overrideScore);
-    if (overrideScore === "" || Number.isNaN(score) || score < 0 || score > 100) {
-      showToast("Enter a final score (0–100) before finalizing.");
-      return;
-    }
-    if (!feedbackText.trim()) {
-      showToast("Write your feedback before finalizing — AI insights don't replace your words.");
-      return;
-    }
-    finalizeMember(subjectIdx, score);
-    showToast(`Feedback finalized for ${subject.name} · final score ${score}`);
+  const handleSaveEvaluation = (id: number, input: { managerPercent: number; managerComment: string }) => {
+    setManagerEvaluation(id, input);
+    showToast(`Evaluation saved for "${subject?.name}".`);
+  };
+
+  const handleAddOrgObjective = (input: { title: string; description: string }) => {
+    if (!subject) return;
+    addOrganizationObjective(subject.name, subject.initials, input);
+    showToast(`Organization objective added for ${subject.name}.`);
   };
 
   const handleSchedule = ({
@@ -100,7 +93,7 @@ export default function FeedbackPage() {
       showToast("Pick a team member, date, and time.");
       return;
     }
-    const member = team.find((m) => m.name === subjectName);
+    const member = TEAM_ROSTER.find((m) => m.name === subjectName);
     addScheduled({
       id: Date.now(),
       subject: subjectName,
@@ -121,25 +114,24 @@ export default function FeedbackPage() {
     <Stack spacing={2}>
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, md: 6 }}>
-          <TeamList team={team} selectedIndex={subjectIdx} onSelect={selectSubject} />
+          <TeamList team={TEAM_ROSTER} counts={counts} selectedIndex={subjectIdx} onSelect={selectSubject} />
         </Grid>
         <Grid size={{ xs: 12, md: 6 }}>
           {subject ? (
             <Stack spacing={2}>
+              <FeedbackEditor
+                subjectName={subject.name}
+                objectives={objectives}
+                period={period}
+                insightsShown={insightsShown}
+                onGenerateInsights={() => setInsightsShown(true)}
+              />
               <MemberObjectives
                 subjectName={subject.name}
                 objectives={subjectObjectives}
                 onSelectObjective={setSelectedObjectiveId}
-              />
-              <FeedbackEditor
-                subjectName={subject.name}
-                insightsShown={insightsShown}
-                onGenerateInsights={() => setInsightsShown(true)}
-                overrideScore={overrideScore}
-                onOverrideScoreChange={setOverrideScore}
-                feedbackText={feedbackText}
-                onFeedbackTextChange={setFeedbackText}
-                onFinalize={handleFinalize}
+                onSaveEvaluation={handleSaveEvaluation}
+                onAddOrganizationObjective={() => setAddOrgOpen(true)}
               />
             </Stack>
           ) : null}
@@ -147,7 +139,7 @@ export default function FeedbackPage() {
       </Grid>
 
       <ScheduleCard
-        team={team}
+        team={TEAM_ROSTER}
         scheduled={scheduled}
         googleAccount={GOOGLE_CAL.account}
         googleConnected={googleConnected}
@@ -159,7 +151,16 @@ export default function FeedbackPage() {
       <ObjectiveDetailDialog
         objectiveId={selectedObjectiveId}
         onClose={() => setSelectedObjectiveId(null)}
+        objectives={objectives}
       />
+      {subject && (
+        <CreateOrgObjectiveDialog
+          open={addOrgOpen}
+          subjectName={subject.name}
+          onClose={() => setAddOrgOpen(false)}
+          onCreate={handleAddOrgObjective}
+        />
+      )}
 
       {toastElement}
     </Stack>

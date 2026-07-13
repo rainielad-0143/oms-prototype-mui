@@ -12,10 +12,10 @@ import {
 import { PersonCell } from "@/app/components/ui/person-cell";
 import { SectionCard } from "@/app/components/ui/section-card";
 import { fmtDateTime, googleCalUrl } from "@/lib/format";
-import type { ScheduledEval, TeamEvaluation } from "@/lib/types";
+import type { ScheduledEval, TeamMember } from "@/lib/types";
 
 export type ScheduleCardProps = {
-  team: TeamEvaluation[];
+  team: TeamMember[];
   scheduled: ScheduledEval[];
   googleAccount: string;
   googleConnected: boolean;
