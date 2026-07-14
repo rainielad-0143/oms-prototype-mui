@@ -79,6 +79,24 @@ export function createComponentOverrides(tokens: PaletteTokens): ThemeOptions["c
         }),
       },
     },
+    // Shell surfaces are square in the prototype (`.topbar` has only a
+    // border-bottom, `.sidebar` only a border-right). Both render as MUI
+    // `Paper`, so without these overrides they'd inherit the global 14px
+    // `--r-card` radius and round their edge-aligned corners.
+    MuiAppBar: {
+      styleOverrides: {
+        root: {
+          borderRadius: 0,
+        },
+      },
+    },
+    MuiDrawer: {
+      styleOverrides: {
+        paper: {
+          borderRadius: 0,
+        },
+      },
+    },
     MuiToggleButtonGroup: {
       styleOverrides: {
         root: ({ theme }) => ({

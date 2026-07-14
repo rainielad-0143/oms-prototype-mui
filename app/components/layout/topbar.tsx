@@ -32,7 +32,7 @@ export function Topbar({ onMenuClick }: TopbarProps) {
         disableGutters
         sx={{
           px: { xs: 2, md: 3.5 },
-          py: 1.25,
+          py: 1.75,
           gap: 2,
           minHeight: "auto",
           flexWrap: "wrap",

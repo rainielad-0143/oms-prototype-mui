@@ -32,7 +32,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
   const items = NAV_ITEMS.filter((item) => !item.leaderOnly || role === "leader");
 
   return (
-    <Stack sx={{ height: "100%", width: SIDEBAR_WIDTH, px: 1.75, py: 2.25, justifyContent: "space-between" }}>
+    <Stack sx={{ height: "100%", width: "100%", px: 1.75, py: 2.25, justifyContent: "space-between" }}>
       <Box>
         <Stack direction="row" spacing={1.25} sx={{ alignItems: "flex-start", px: 1, pb: 2.5 }}>
           <Typography component="span" sx={{ color: "secondary.main", fontSize: 20, lineHeight: 1, flexShrink: 0 }}>
