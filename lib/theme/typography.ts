@@ -53,9 +53,9 @@ export const typography: ThemeOptions["typography"] = {
   },
   body1: {
     fontFamily: FONT_FAMILY,
-    fontSize: "15px",
-    fontWeight: 500,
-    lineHeight: 1.4,
+    fontSize: "14px",
+    fontWeight: 400,
+    lineHeight: 1.5,
     letterSpacing: "0px",
   },
   body2: {

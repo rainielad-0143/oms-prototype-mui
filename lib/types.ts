@@ -10,7 +10,7 @@ export type Trend = "up" | "down" | "flat";
 
 export type PeerReviewStatus = "pending" | "completed";
 
-export type EvidenceSource = "GitHub" | "Backlog" | "Slack";
+export type EvidenceSource = "GitHub" | "Backlog" | "Slack" | "Manual";
 
 export type Department = {
   name: string;
@@ -28,11 +28,20 @@ export type Employee = {
   score: number;
   trend: Trend;
   status: ObjectiveStatus;
+  /** Whether the employee is selectable as a subject/reviewer (Peer Review requests). */
+  active: boolean;
+  /** Identity fields owned by the Central DB (read-only in Admin/OMS). */
+  email?: string;
+  manager?: string;
+  /** OBS-managed access role — distinct from `role` (job title). */
+  obsRole?: "employee" | "leader";
 };
 
 export type Evidence = {
   src: EvidenceSource;
   text: string;
+  /** Whether a leader has reviewed/curated this evidence item as noteworthy. */
+  curated?: boolean;
 };
 
 export type ObjectiveCategory = "organization" | "personal";
@@ -56,6 +65,8 @@ export type Objective = {
   managerPercent: number | null;
   managerComment: string;
   evidence: Evidence[];
+  /** Excludes an objective from current-period review flows (e.g. Evidence Review). */
+  archived?: boolean;
 };
 
 export type PeerReview = {
@@ -68,6 +79,11 @@ export type PeerReview = {
   anonymous: boolean;
   rating?: number;
   note?: string;
+  /** Who writes the review (Peer Review page). Optional to stay additive with older records. */
+  reviewer?: string;
+  reviewerInitials?: string;
+  wentWell?: string;
+  toImprove?: string;
 };
 
 /** Roster of subjects a leader can give feedback to (team + peer leaders). */
@@ -144,4 +160,59 @@ export type KpiTrend = {
   value: string;
   delta: string;
   up: boolean;
+};
+
+export type KpiScope = "employee" | "team";
+export type KpiDirection = "higher" | "lower";
+
+// Analytics KPI. `direction` "higher" = bigger is better; "lower" = smaller is better.
+export type Kpi = {
+  id: number;
+  scope: KpiScope;
+  name: string;
+  definition: string;
+  value: number;
+  unit: string;
+  target: number;
+  direction: KpiDirection;
+};
+
+/**
+ * Organizational department — managed in Admin/OMS. Distinct from analytics
+ * `Department` (name/score/headcount/completion aggregate), which stays
+ * untouched; named `OrgDepartment` to avoid colliding with it.
+ */
+export type OrgDepartment = {
+  id: number;
+  name: string;
+  description: string;
+  lead: string;
+  active: boolean;
+};
+
+/** Team — managed in Admin/OMS. Maps to a department and holds member names. */
+export type Team = {
+  id: number;
+  name: string;
+  department: string;
+  lead: string;
+  members: string[];
+  active: boolean;
+};
+
+export type TemplateCadence = "Quarterly" | "Annual" | "Custom";
+
+export type TemplateItem = {
+  category: ObjectiveCategory;
+  title: string;
+  description: string;
+};
+
+/** Reusable objective template — applied to seed one or more members' objectives. */
+export type ObjectiveTemplate = {
+  id: number;
+  name: string;
+  cadence: TemplateCadence;
+  description: string;
+  items: TemplateItem[];
 };

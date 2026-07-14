@@ -27,7 +27,13 @@ export function SectionCard({ title, hint, action, children }: SectionCardProps)
         >
           <Stack direction="row" spacing={1} sx={{ alignItems: "baseline" }}>
             {title && (
-              <Typography variant="interSemiBold" component="h3" sx={{ letterSpacing: "-0.01em" }}>
+              <Typography
+                variant="interSemiBold"
+                component="h3"
+                // Prototype `.card-title` is 16px (interSemiBold is the 18px
+                // section size); pin the card title to the card-title token.
+                sx={{ fontSize: 16, lineHeight: 1.25, letterSpacing: "-0.01em" }}
+              >
                 {title}
               </Typography>
             )}

@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useMemo, useState } from "react";
 import { OBJECTIVES, PERIOD, PERIODS, MISSION_STATEMENTS } from "@/lib/data/objectives";
 import { nextObjectiveId, nextPeriodLabel } from "@/lib/data/objective-status";
-import type { Objective } from "@/lib/types";
+import type { EvidenceSource, Objective } from "@/lib/types";
 
 type ObjectivesSessionContextValue = {
   objectives: Objective[];
@@ -27,6 +27,12 @@ type ObjectivesSessionContextValue = {
   setMissionStatement: (period: string, ownerName: string, text: string) => void;
   /** Opens a new half-year: prepends the next period label and makes it current. */
   startNewPeriod: () => void;
+  /** Flips `curated` on the evidence item at `index` for objective `objId`. */
+  toggleEvidenceCurated: (objId: number, index: number) => void;
+  /** Removes the evidence item at `index` from objective `objId`. */
+  removeEvidence: (objId: number, index: number) => void;
+  /** Appends a new, pre-curated evidence item to objective `objId`. */
+  attachEvidence: (objId: number, input: { src: EvidenceSource; text: string }) => void;
 };
 
 const ObjectivesSessionContext = createContext<ObjectivesSessionContextValue | undefined>(undefined);
@@ -118,6 +124,35 @@ export const ObjectivesSessionProvider = ({ children }: ObjectivesSessionProvide
     setPeriods((prev) => [nextPeriodLabel(prev[0] ?? PERIOD), ...prev]);
   };
 
+  const toggleEvidenceCurated: ObjectivesSessionContextValue["toggleEvidenceCurated"] = (objId, index) => {
+    setObjectives((prev) =>
+      prev.map((o) =>
+        o.id === objId
+          ? {
+              ...o,
+              evidence: o.evidence.map((e, i) => (i === index ? { ...e, curated: !e.curated } : e)),
+            }
+          : o,
+      ),
+    );
+  };
+
+  const removeEvidence: ObjectivesSessionContextValue["removeEvidence"] = (objId, index) => {
+    setObjectives((prev) =>
+      prev.map((o) =>
+        o.id === objId ? { ...o, evidence: o.evidence.filter((_, i) => i !== index) } : o,
+      ),
+    );
+  };
+
+  const attachEvidence: ObjectivesSessionContextValue["attachEvidence"] = (objId, { src, text }) => {
+    setObjectives((prev) =>
+      prev.map((o) =>
+        o.id === objId ? { ...o, evidence: [...o.evidence, { src, text, curated: true }] } : o,
+      ),
+    );
+  };
+
   const contextValue = useMemo(
     () => ({
       objectives,
@@ -130,6 +165,9 @@ export const ObjectivesSessionProvider = ({ children }: ObjectivesSessionProvide
       setManagerEvaluation,
       setMissionStatement,
       startNewPeriod,
+      toggleEvidenceCurated,
+      removeEvidence,
+      attachEvidence,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- mutator closures are recreated each render; only the data they close over should trigger a new context value.
     [objectives, period, periods, missionStatements],

@@ -64,7 +64,7 @@ export function createComponentOverrides(tokens: PaletteTokens): ThemeOptions["c
       styleOverrides: {
         root: ({ theme }) => ({
           ...theme.typography.button,
-          borderRadius: 10,
+          borderRadius: 9, // prototype --r-btn
           paddingInline: theme.spacing(2),
           paddingBlock: theme.spacing(1.25),
           textTransform: "none",
@@ -117,7 +117,7 @@ export function createComponentOverrides(tokens: PaletteTokens): ThemeOptions["c
     MuiOutlinedInput: {
       styleOverrides: {
         root: ({ theme }) => ({
-          borderRadius: 8,
+          borderRadius: 9, // prototype --r-btn
           backgroundColor: theme.palette.background.paper,
           ...theme.typography.body1,
           "& .MuiOutlinedInput-notchedOutline": {
@@ -172,19 +172,35 @@ export function createComponentOverrides(tokens: PaletteTokens): ThemeOptions["c
     },
     MuiTableCell: {
       styleOverrides: {
+        // Prototype `.table td`: 13px text, 13px/12px padding, tabular figures.
         root: ({ theme }) => ({
-          ...theme.typography.body1,
+          fontSize: 13,
+          fontWeight: 400,
+          lineHeight: 1.4,
+          fontVariantNumeric: "tabular-nums",
+          padding: "13px 12px",
           color: theme.palette.text.primary,
           borderColor: theme.palette.divider,
         }),
+        // Prototype `.table th`: 11px uppercase muted, 10px/12px padding.
         head: ({ theme }) => ({
-          ...theme.typography.subtitle2,
+          fontSize: 11,
+          fontWeight: 600,
+          lineHeight: 1.4,
+          textTransform: "uppercase",
+          letterSpacing: "0.04em",
+          padding: "10px 12px",
           color: theme.palette.text.secondary,
         }),
         body: ({ theme }) => ({
-          ...theme.typography.body1,
+          fontSize: 13,
           color: theme.palette.text.primary,
         }),
+        // Keep `size="small"` tables on the same prototype padding rhythm
+        // instead of MUI's tighter 6/16px default.
+        sizeSmall: {
+          padding: "13px 12px",
+        },
       },
     },
     MuiListItemText: {

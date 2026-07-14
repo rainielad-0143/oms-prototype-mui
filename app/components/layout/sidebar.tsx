@@ -67,7 +67,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
                 onClick={onNavigate}
                 selected={active}
                 sx={{
-                  borderRadius: 1.125,
+                  borderRadius: "9px",
                   py: 1.125,
                   px: 1.5,
                   color: "text.secondary",

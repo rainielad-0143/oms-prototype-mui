@@ -21,7 +21,7 @@ export function HeroBanner({ name, subtitle, ctaHref, ctaLabel = "View Objective
         justifyContent: "space-between",
         bgcolor: (theme) => theme.palette.brand.forest,
         color: (theme) => theme.palette.brand.white,
-        borderRadius: 2,
+        borderRadius: "14px",
         px: 3.5,
         py: 3.25,
         mb: 2,
