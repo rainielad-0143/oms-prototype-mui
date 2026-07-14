@@ -62,7 +62,7 @@ export function TeamList({ team, counts, selectedIndex, onSelect }: TeamListProp
                 py: 1.375,
                 px: 1,
                 mx: -1,
-                borderRadius: 1,
+                borderRadius: "10px",
                 cursor: "pointer",
                 borderBottom: i < team.length - 1 ? "1px solid" : "none",
                 borderColor: "divider",

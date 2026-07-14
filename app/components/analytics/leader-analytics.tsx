@@ -17,13 +17,13 @@ import { StatusChip } from "@/app/components/ui/status-chip";
 import { Badge } from "@/app/components/ui/badge";
 import { InsightBar } from "@/app/components/ui/charts/insight-bar";
 import { Donut } from "@/app/components/ui/charts/donut";
-import { BarChart } from "@/app/components/ui/charts/bar-chart";
 import { statusToTone } from "@/app/components/analytics/objective-progress-rows";
 import { objectiveStatusSegments } from "@/app/components/analytics/status-mix-segments";
 import { bandColor } from "@/app/components/analytics/band-colors";
 import { PersonRowList } from "@/app/components/analytics/person-row-list";
+import { KpiSection } from "@/app/components/analytics/kpi-section";
 import { getTeam, topPerformers, lowPerformers, objectivesForPeriod } from "@/lib/data/selectors";
-import { DEPARTMENTS, DISTRIBUTION, PEER_REVIEWS } from "@/lib/data";
+import { DISTRIBUTION, PEER_REVIEWS } from "@/lib/data";
 import { useObjectivesSession } from "@/app/providers/objectives-session-provider";
 
 const ENGINEERING = "Engineering";
@@ -73,6 +73,8 @@ export function LeaderAnalytics() {
         </Grid>
       </Grid>
 
+      <KpiSection scope="team" />
+
       <SectionCard title="Objective Status Mix" hint="All objectives">
         <InsightBar segments={statusSegments} />
       </SectionCard>
@@ -113,44 +115,6 @@ export function LeaderAnalytics() {
         <Grid size={{ xs: 12, md: 6 }}>
           <SectionCard title="Performance Distribution">
             <Donut segments={distribution} centerLabel="Total" centerValue={distTotal} />
-          </SectionCard>
-        </Grid>
-      </Grid>
-
-      <Grid container spacing={2}>
-        <Grid size={{ xs: 12, md: 6 }}>
-          <SectionCard title="Department Performance">
-            <Table size="small">
-              <TableHead>
-                <TableRow>
-                  <TableCell>Department</TableCell>
-                  <TableCell>People</TableCell>
-                  <TableCell>Score</TableCell>
-                  <TableCell>Completion</TableCell>
-                  <TableCell align="right" />
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {DEPARTMENTS.map((d) => (
-                  <TableRow key={d.name}>
-                    <TableCell>
-                      <Typography sx={{ fontWeight: 700 }}>{d.name}</Typography>
-                    </TableCell>
-                    <TableCell>{d.headcount}</TableCell>
-                    <TableCell>{d.score}</TableCell>
-                    <TableCell sx={{ minWidth: 140 }}>
-                      <ProgressBar value={d.completion} tone={d.completion < 76 ? "amber" : "green"} />
-                    </TableCell>
-                    <TableCell align="right">{d.completion}%</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </SectionCard>
-        </Grid>
-        <Grid size={{ xs: 12, md: 6 }}>
-          <SectionCard title="Department Score Comparison">
-            <BarChart data={DEPARTMENTS.map((d) => ({ label: d.name.slice(0, 4), value: d.score }))} />
           </SectionCard>
         </Grid>
       </Grid>

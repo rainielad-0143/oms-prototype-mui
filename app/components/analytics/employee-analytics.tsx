@@ -9,6 +9,7 @@ import { Sparkline } from "@/app/components/ui/charts/sparkline";
 import { InsightBar } from "@/app/components/ui/charts/insight-bar";
 import { ObjectiveProgressRows } from "@/app/components/analytics/objective-progress-rows";
 import { objectiveStatusSegments } from "@/app/components/analytics/status-mix-segments";
+import { KpiSection } from "@/app/components/analytics/kpi-section";
 import { objectivesByOwner } from "@/lib/data/selectors";
 import { objAchieved } from "@/lib/data/objective-status";
 import { TREND_6M } from "@/lib/data";
@@ -49,6 +50,8 @@ export function EmployeeAnalytics() {
           <StatTile label="Peer Rating" value="4.4" delta="+0.3" up />
         </Grid>
       </Grid>
+
+      <KpiSection scope="employee" />
 
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, md: 6 }}>

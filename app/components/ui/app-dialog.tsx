@@ -24,7 +24,15 @@ export type AppDialogProps = {
 /** Replaces prototype `.modal` / `Modal`. */
 export function AppDialog({ open, title, onClose, actions, children }: AppDialogProps) {
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      maxWidth="sm"
+      fullWidth
+      // Prototype `.modal`: max-width 560px, 16px radius (modals use their own
+      // radius, not the 14px `--r-card` used by dashboard cards).
+      slotProps={{ paper: { sx: { maxWidth: 560, borderRadius: "16px" } } }}
+    >
       <DialogTitle sx={{ p: 0 }}>
         <Stack direction="row" sx={{ alignItems: "flex-start", justifyContent: "space-between", p: 3, pb: 2 }}>
           <Typography variant="interSemiBold" component="h3">

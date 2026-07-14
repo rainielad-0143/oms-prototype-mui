@@ -61,7 +61,7 @@ export const OBJECTIVES: Objective[] = [
     managerPercent: 85,
     managerComment: "Consistently on schedule with zero overdue items — great quarter.",
     evidence: [
-      { src: "Backlog", text: "Completed 19 of 22 assigned tasks" },
+      { src: "Backlog", text: "Completed 19 of 22 assigned tasks", curated: true },
       { src: "Backlog", text: "Average completion time improved by 15%" },
       { src: "Backlog", text: "No overdue work this quarter" },
     ],
@@ -98,7 +98,7 @@ export const OBJECTIVES: Objective[] = [
     managerPercent: 100,
     managerComment: "Excellent redesign delivery — design system approved and all screens handed off on time.",
     evidence: [
-      { src: "Slack", text: "Design system approved by stakeholders" },
+      { src: "Slack", text: "Design system approved by stakeholders", curated: true },
       { src: "GitHub", text: "24/24 screens handed to engineering" },
     ],
   },

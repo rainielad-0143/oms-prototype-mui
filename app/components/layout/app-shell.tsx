@@ -45,13 +45,16 @@ export function AppShell({ children }: AppShellProps) {
     setAuthChecked(true);
   }, [router]);
 
-  // An employee must never sit on the giving-feedback view (leader-only).
-  // Guarded by `hydrated` so a leader's persisted role (read from
-  // localStorage after mount) isn't raced by the default "employee" role on
-  // a hard refresh of /feedback.
+  // An employee must never sit on a leader-only view (giving feedback,
+  // evidence review). Guarded by `hydrated` so a leader's persisted role
+  // (read from localStorage after mount) isn't raced by the default
+  // "employee" role on a hard refresh of one of these routes.
   useEffect(() => {
-    if (hydrated && role !== "leader" && pathname === "/feedback") {
+    if (!hydrated || role === "leader") return;
+    if (pathname === "/feedback") {
       router.replace("/my-feedback");
+    } else if (pathname === "/evidence-review" || pathname === "/admin") {
+      router.replace("/analytics");
     }
   }, [hydrated, role, pathname, router]);
 
@@ -60,9 +63,9 @@ export function AppShell({ children }: AppShellProps) {
     return null;
   }
 
-  // Hold rendering of the feedback route until role hydration resolves, so
+  // Hold rendering of leader-only routes until role hydration resolves, so
   // a leader never flashes/bounces due to the default "employee" role.
-  if (!hydrated && pathname === "/feedback") {
+  if (!hydrated && (pathname === "/feedback" || pathname === "/evidence-review" || pathname === "/admin")) {
     return null;
   }
 

@@ -167,8 +167,10 @@ export function createAppTheme(themeId: ThemeId): Theme {
       },
       status: tokens.status,
     },
+    // Matches prototype `--r-card: 14px` (cards, tiles, dialogs via MuiPaper).
+    // Buttons/inputs override this with the prototype `--r-btn: 9px`.
     shape: {
-      borderRadius: 10,
+      borderRadius: 14,
     },
     typography,
     components: createComponentOverrides(tokens),
