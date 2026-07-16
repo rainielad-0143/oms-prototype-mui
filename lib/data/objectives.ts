@@ -8,7 +8,15 @@ import type { Objective, KeyResult } from "@/lib/types";
  */
 type RawObjective = Omit<
   Objective,
-  "keyResults" | "measurement" | "evidenceExpected" | "evidenceSources" | "evidenceNotes"
+  | "keyResults"
+  | "measurement"
+  | "evidenceExpected"
+  | "evidenceSources"
+  | "evidenceNotes"
+  | "weight"
+  | "focusAreas"
+  | "requiresProof"
+  | "proofs"
 >;
 
 /** The currently open half-year. Newest-first alongside `PERIODS`. */
@@ -196,6 +204,22 @@ const RAW_OBJECTIVES: RawObjective[] = [
       { src: "Backlog", text: "Production incidents down 23% quarter-over-quarter" },
     ],
   },
+  // --- Archived example (current period) ---
+  {
+    id: 115,
+    title: "Explore GraphQL Adoption",
+    owner: "Abdul Palala",
+    ownerInitials: "AP",
+    category: "personal",
+    period: "2026-2nd",
+    description: "Spike on GraphQL for internal APIs — deprioritized this half-year.",
+    selfPercent: 20,
+    selfReport: "Initial spike done; shelved in favor of higher-priority work.",
+    managerPercent: null,
+    managerComment: "",
+    evidence: [],
+    archived: true,
+  },
   // --- History: 2026-1st (closed, fully evaluated, read-only) ---
   {
     id: 110,
@@ -335,6 +359,10 @@ function enrich(o: RawObjective): Objective {
     evidenceExpected: defn.evidenceExpected ?? "",
     evidenceSources: [...new Set((o.evidence ?? []).map((e) => e.src))],
     evidenceNotes: defn.evidenceNotes ?? "",
+    weight: "",
+    focusAreas: [],
+    requiresProof: false,
+    proofs: [],
   };
 }
 

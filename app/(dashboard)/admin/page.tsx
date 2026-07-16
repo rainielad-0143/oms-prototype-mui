@@ -9,62 +9,66 @@ import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import { useRole } from "@/app/providers/role-provider";
 import { useObjectivesSession } from "@/app/providers/objectives-session-provider";
 import { useToast } from "@/app/components/ui/app-dialog";
-import { nextId } from "@/app/components/admin/admin-shared";
+import { nextConnectorId, nextCritId, nextId } from "@/app/components/admin/admin-shared";
 import { UsersTab } from "@/app/components/admin/users-tab";
-import { ManageUserDialog } from "@/app/components/admin/manage-user-dialog";
-import { DepartmentsTab } from "@/app/components/admin/departments-tab";
-import { DepartmentDialog } from "@/app/components/admin/department-dialog";
-import { TeamsTab } from "@/app/components/admin/teams-tab";
-import { TeamDialog } from "@/app/components/admin/team-dialog";
+import { AssignEvaluatorDialog } from "@/app/components/admin/assign-evaluator-dialog";
 import { TemplatesTab } from "@/app/components/admin/templates-tab";
 import { ApplyTemplateDialog } from "@/app/components/admin/apply-template-dialog";
 import { TemplateBuilderDialog } from "@/app/components/admin/template-builder-dialog";
+import { PeerReviewTab } from "@/app/components/admin/peer-review-tab";
+import { CriterionDialog } from "@/app/components/admin/criterion-dialog";
+import { ConnectorsTab } from "@/app/components/admin/connectors-tab";
+import { ConnectorDialog } from "@/app/components/admin/connector-dialog";
 import { EMPLOYEES } from "@/lib/data/employees";
 import { LIMITS } from "@/lib/data/objectives";
-import { ORG_DEPARTMENTS, TEAMS } from "@/lib/data/org";
 import { OBJECTIVE_TEMPLATES } from "@/lib/data/objective-templates";
-import type { Employee, ObjectiveTemplate, OrgDepartment, Team } from "@/lib/types";
+import { PEER_REVIEW_TEMPLATE } from "@/lib/data/peer-review-template";
+import { CONNECTORS } from "@/lib/data/connectors";
+import type { Connector, Employee, ObjectiveTemplate, PeerReviewCriterion } from "@/lib/types";
 import { PageStack } from "@/lib/theme/components";
 
-type AdminTab = "users" | "departments" | "teams" | "templates";
+type AdminTab = "users" | "templates" | "peer" | "connectors";
 
 const TABS: { id: AdminTab; label: string }[] = [
   { id: "users", label: "Users" },
-  { id: "departments", label: "Departments" },
-  { id: "teams", label: "Teams" },
   { id: "templates", label: "Templates" },
+  { id: "peer", label: "Peer Review" },
+  { id: "connectors", label: "Connectors" },
 ];
 
 /**
  * Admin / OMS — organization management console. Leader-only: an employee
  * landing here (direct nav) is redirected to Analytics. Manages users,
- * departments, teams, and objective templates in local session state.
- * Port of prototype `Views.admin`.
+ * objective templates, the peer-review criteria template, and connectors in
+ * local session state. Port of prototype `Views.admin`.
  */
 export default function AdminPage() {
   const { role, hydrated } = useRole();
   const router = useRouter();
   const { showToast, toastElement } = useToast();
-  const { objectives, period, addOrganizationObjective, addPersonalObjective } = useObjectivesSession();
+  const { objectives, period, addOrganizationObjective } = useObjectivesSession();
 
   const [tab, setTab] = useState<AdminTab>("users");
   const [users, setUsers] = useState<Employee[]>(() => EMPLOYEES.map((u) => ({ ...u })));
-  const [departments, setDepartments] = useState<OrgDepartment[]>(() => ORG_DEPARTMENTS.map((d) => ({ ...d })));
-  const [teams, setTeams] = useState<Team[]>(() => TEAMS.map((t) => ({ ...t })));
   const [templates, setTemplates] = useState<ObjectiveTemplate[]>(() => OBJECTIVE_TEMPLATES.map((t) => ({ ...t })));
+  const [criteria, setCriteria] = useState<PeerReviewCriterion[]>(() =>
+    PEER_REVIEW_TEMPLATE.criteria.map((c) => ({ ...c })),
+  );
+  const [connectors, setConnectors] = useState<Connector[]>(() => CONNECTORS.map((c) => ({ ...c })));
 
-  const [manageUserId, setManageUserId] = useState<number | null>(null);
-  const [deptDialogOpen, setDeptDialogOpen] = useState(false);
-  const [editingDeptId, setEditingDeptId] = useState<number | null>(null);
-  const [teamDialogOpen, setTeamDialogOpen] = useState(false);
-  const [editingTeamId, setEditingTeamId] = useState<number | null>(null);
+  const [assignEvaluatorUserId, setAssignEvaluatorUserId] = useState<number | null>(null);
   const [applyTemplateId, setApplyTemplateId] = useState<number | null>(null);
   const [builderOpen, setBuilderOpen] = useState(false);
-  // Incrementing "open" nonces so the dept/team dialogs remount (and re-seed
-  // fresh local state) on every open — including repeat "+ Add" clicks, which
-  // an id alone can't distinguish since a new record has no id yet.
-  const [deptDialogSeq, setDeptDialogSeq] = useState(0);
-  const [teamDialogSeq, setTeamDialogSeq] = useState(0);
+  const [criterionDialogOpen, setCriterionDialogOpen] = useState(false);
+  const [editingCriterionId, setEditingCriterionId] = useState<string | null>(null);
+  const [connectorDialogOpen, setConnectorDialogOpen] = useState(false);
+  const [editingConnectorId, setEditingConnectorId] = useState<string | null>(null);
+  // Incrementing "open" nonces so the criterion/connector dialogs remount (and
+  // re-seed fresh local state) on every open — including repeat "+ Add"
+  // clicks, which an id alone can't distinguish since a new record has no id
+  // yet.
+  const [criterionDialogSeq, setCriterionDialogSeq] = useState(0);
+  const [connectorDialogSeq, setConnectorDialogSeq] = useState(0);
 
   // Page-level leader guard (belt-and-suspenders alongside AppShell's route
   // guard) — see feedback/page.tsx and evidence-review/page.tsx for the same pattern.
@@ -83,35 +87,18 @@ export default function AdminPage() {
   };
 
   // --- Users ---
-  const manageUser = users.find((u) => u.id === manageUserId) ?? null;
+  const assignEvaluatorUser = users.find((u) => u.id === assignEvaluatorUserId) ?? null;
   const handleSync = () => showToast(`Synced ${users.length} users from the Central DB.`);
-  const handleSaveUser = (id: number, input: { obsRole: "employee" | "leader"; dept: string; active: boolean }) => {
+  const handleSaveEvaluators = (id: number, evaluators: string[]) => {
     const user = users.find((u) => u.id === id);
-    setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, ...input } : u)));
-    if (user) showToast(`Updated OBS access for ${user.name}.`);
-  };
-
-  // --- Departments ---
-  const editingDept = departments.find((d) => d.id === editingDeptId) ?? null;
-  const activeDepartments = departments.filter((d) => d.active);
-  const handleSaveDept = (input: { name: string; description: string; lead: string; active: boolean }) => {
-    if (editingDeptId != null) {
-      setDepartments((prev) => prev.map((d) => (d.id === editingDeptId ? { ...d, ...input } : d)));
-    } else {
-      setDepartments((prev) => [...prev, { id: nextId(prev), ...input }]);
+    setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, evaluators } : u)));
+    if (user) {
+      showToast(
+        evaluators.length
+          ? `${user.name} will be evaluated by ${evaluators.join(", ")}.`
+          : `Cleared evaluators for ${user.name}.`,
+      );
     }
-    showToast(`Department "${input.name}" ${editingDeptId != null ? "updated" : "created"}.`);
-  };
-
-  // --- Teams ---
-  const editingTeam = teams.find((t) => t.id === editingTeamId) ?? null;
-  const handleSaveTeam = (input: { name: string; department: string; lead: string; members: string[]; active: boolean }) => {
-    if (editingTeamId != null) {
-      setTeams((prev) => prev.map((t) => (t.id === editingTeamId ? { ...t, ...input } : t)));
-    } else {
-      setTeams((prev) => [...prev, { id: nextId(prev), ...input }]);
-    }
-    showToast(`Team "${input.name}" ${editingTeamId != null ? "updated" : "created"}.`);
   };
 
   // --- Templates ---
@@ -125,6 +112,78 @@ export default function AdminPage() {
   const handleSaveTemplateBuilder = (input: Omit<ObjectiveTemplate, "id">) => {
     setTemplates((prev) => [...prev, { id: nextId(prev), ...input }]);
     showToast(`Template "${input.name}" created.`);
+  };
+
+  // --- Peer Review criteria ---
+  const editingCriterion = criteria.find((c) => c.id === editingCriterionId) ?? null;
+  const handleSaveCriterion = (input: { label: string; description: string }) => {
+    if (editingCriterionId != null) {
+      setCriteria((prev) => prev.map((c) => (c.id === editingCriterionId ? { ...c, ...input } : c)));
+      showToast(`Criterion "${input.label}" updated.`);
+    } else {
+      setCriteria((prev) => [...prev, { id: nextCritId(prev), ...input }]);
+      showToast(`Criterion "${input.label}" added.`);
+    }
+  };
+  const handleDeleteCriterion = (id: string) => {
+    const criterion = criteria.find((c) => c.id === id);
+    setCriteria((prev) => prev.filter((c) => c.id !== id));
+    if (criterion) showToast(`Criterion "${criterion.label}" deleted.`);
+  };
+
+  // --- Connectors ---
+  const editingConnector = connectors.find((c) => c.id === editingConnectorId) ?? null;
+  const handleSaveConnector = (input: {
+    name: string;
+    category: string;
+    mcpUrl: string;
+    token: string;
+    tools: string[];
+    enabled: boolean;
+  }) => {
+    const status = input.enabled ? "connected" : "disconnected";
+    if (editingConnectorId != null) {
+      setConnectors((prev) =>
+        prev.map((c) =>
+          c.id === editingConnectorId
+            ? {
+                ...c,
+                category: input.category,
+                mcpUrl: input.mcpUrl,
+                token: input.token,
+                tools: input.tools,
+                status,
+                lastSync: input.enabled ? "just now" : c.lastSync,
+              }
+            : c,
+        ),
+      );
+    } else {
+      const id = nextConnectorId(input.name, connectors);
+      setConnectors((prev) => [
+        ...prev,
+        {
+          id,
+          name: input.name,
+          category: input.category,
+          mcpUrl: input.mcpUrl,
+          token: input.token,
+          tools: input.tools,
+          status,
+          lastSync: input.enabled ? "just now" : "—",
+        },
+      ]);
+    }
+    showToast(`Connector "${input.name}" ${editingConnectorId != null ? "updated" : "added"}.`);
+  };
+  const handleToggleConnector = (id: string) => {
+    const connector = connectors.find((c) => c.id === id);
+    if (!connector) return;
+    const nextStatus = connector.status === "connected" ? "disconnected" : "connected";
+    setConnectors((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, status: nextStatus, lastSync: nextStatus === "connected" ? "just now" : c.lastSync } : c)),
+    );
+    showToast(`${connector.name} ${nextStatus === "connected" ? "connected" : "disconnected"}.`);
   };
 
   return (
@@ -145,39 +204,7 @@ export default function AdminPage() {
       </ToggleButtonGroup>
 
       {tab === "users" && (
-        <UsersTab users={users} onManage={setManageUserId} onSync={handleSync} />
-      )}
-      {tab === "departments" && (
-        <DepartmentsTab
-          departments={departments}
-          teams={teams}
-          employees={users}
-          onAdd={() => {
-            setEditingDeptId(null);
-            setDeptDialogSeq((n) => n + 1);
-            setDeptDialogOpen(true);
-          }}
-          onManage={(id) => {
-            setEditingDeptId(id);
-            setDeptDialogSeq((n) => n + 1);
-            setDeptDialogOpen(true);
-          }}
-        />
-      )}
-      {tab === "teams" && (
-        <TeamsTab
-          teams={teams}
-          onAdd={() => {
-            setEditingTeamId(null);
-            setTeamDialogSeq((n) => n + 1);
-            setTeamDialogOpen(true);
-          }}
-          onManage={(id) => {
-            setEditingTeamId(id);
-            setTeamDialogSeq((n) => n + 1);
-            setTeamDialogOpen(true);
-          }}
-        />
+        <UsersTab users={users} onAssignEvaluator={setAssignEvaluatorUserId} onSync={handleSync} />
       )}
       {tab === "templates" && (
         <TemplatesTab
@@ -189,30 +216,53 @@ export default function AdminPage() {
           onDelete={handleDeleteTemplate}
         />
       )}
+      {tab === "peer" && (
+        <PeerReviewTab
+          criteria={criteria}
+          onAdd={() => {
+            setEditingCriterionId(null);
+            setCriterionDialogSeq((n) => n + 1);
+            setCriterionDialogOpen(true);
+          }}
+          onEdit={(id) => {
+            setEditingCriterionId(id);
+            setCriterionDialogSeq((n) => n + 1);
+            setCriterionDialogOpen(true);
+          }}
+          onDelete={handleDeleteCriterion}
+        />
+      )}
+      {tab === "connectors" && (
+        <ConnectorsTab
+          connectors={connectors}
+          onAdd={() => {
+            setEditingConnectorId(null);
+            setConnectorDialogSeq((n) => n + 1);
+            setConnectorDialogOpen(true);
+          }}
+          onConfigure={(id) => {
+            setEditingConnectorId(id);
+            setConnectorDialogSeq((n) => n + 1);
+            setConnectorDialogOpen(true);
+          }}
+          onToggle={handleToggleConnector}
+        />
+      )}
 
-      <ManageUserDialog
-        key={manageUser?.id ?? "closed"}
-        user={manageUser}
-        departments={activeDepartments}
-        onClose={() => setManageUserId(null)}
-        onSave={handleSaveUser}
-      />
-      <DepartmentDialog
-        key={`dept-${editingDeptId ?? "new"}-${deptDialogSeq}`}
-        open={deptDialogOpen}
-        department={editingDept}
-        users={users}
-        onClose={() => setDeptDialogOpen(false)}
-        onSave={handleSaveDept}
-      />
-      <TeamDialog
-        key={`team-${editingTeamId ?? "new"}-${teamDialogSeq}`}
-        open={teamDialogOpen}
-        team={editingTeam}
-        departments={departments}
+      <AssignEvaluatorDialog
+        key={assignEvaluatorUser?.id ?? "closed"}
+        user={assignEvaluatorUser}
         employees={users}
-        onClose={() => setTeamDialogOpen(false)}
-        onSave={handleSaveTeam}
+        onClose={() => setAssignEvaluatorUserId(null)}
+        onSave={handleSaveEvaluators}
+      />
+      <CriterionDialog
+        key={`crit-${editingCriterionId ?? "new"}-${criterionDialogSeq}`}
+        open={criterionDialogOpen}
+        criterion={editingCriterion}
+        onClose={() => setCriterionDialogOpen(false)}
+        onSave={handleSaveCriterion}
+        showToast={showToast}
       />
       <ApplyTemplateDialog
         template={applyTemplate}
@@ -222,10 +272,16 @@ export default function AdminPage() {
         limits={LIMITS}
         onClose={() => setApplyTemplateId(null)}
         addOrganizationObjective={addOrganizationObjective}
-        addPersonalObjective={addPersonalObjective}
         showToast={showToast}
       />
       <TemplateBuilderDialog open={builderOpen} onClose={() => setBuilderOpen(false)} onSave={handleSaveTemplateBuilder} />
+      <ConnectorDialog
+        key={`conn-${editingConnectorId ?? "new"}-${connectorDialogSeq}`}
+        open={connectorDialogOpen}
+        connector={editingConnector}
+        onClose={() => setConnectorDialogOpen(false)}
+        onSave={handleSaveConnector}
+      />
 
       {toastElement}
     </PageStack>

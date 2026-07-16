@@ -23,7 +23,7 @@ import { bandColor } from "@/app/components/analytics/band-colors";
 import { PersonRowList } from "@/app/components/analytics/person-row-list";
 import { KpiSection } from "@/app/components/analytics/kpi-section";
 import { getTeam, topPerformers, lowPerformers, objectivesForPeriod } from "@/lib/data/selectors";
-import { DISTRIBUTION, PEER_REVIEWS } from "@/lib/data";
+import { DISTRIBUTION, PEER_REVIEWS, EMPLOYEES, pctStatus } from "@/lib/data";
 import { useObjectivesSession } from "@/app/providers/objectives-session-provider";
 
 const ENGINEERING = "Engineering";
@@ -43,7 +43,8 @@ export function LeaderAnalytics() {
   const { objectives, period } = useObjectivesSession();
   const team = getTeam(ENGINEERING);
   const attention = team.filter((e) => e.status === "at-risk" || e.trend === "down");
-  const statusSegments = objectiveStatusSegments(objectivesForPeriod(objectives, period), theme);
+  const periodObjs = objectivesForPeriod(objectives, period);
+  const statusSegments = objectiveStatusSegments(periodObjs, theme);
   const distribution = DISTRIBUTION.map((d) => ({
     label: d.band,
     value: d.count,
@@ -52,6 +53,11 @@ export function LeaderAnalytics() {
   const distTotal = DISTRIBUTION.reduce((sum, d) => sum + d.count, 0);
   const top = topPerformers(4);
   const low = lowPerformers(71);
+
+  // How far along the current review cycle is + active headcount.
+  const evaluated = periodObjs.filter((o) => o.managerPercent != null).length;
+  const evalPct = periodObjs.length ? Math.round((evaluated / periodObjs.length) * 100) : 0;
+  const activeHead = EMPLOYEES.filter((e) => e.active).length;
 
   return (
     <Stack spacing={2}>
@@ -77,6 +83,21 @@ export function LeaderAnalytics() {
 
       <SectionCard title="Objective Status Mix" hint="All objectives">
         <InsightBar segments={statusSegments} />
+      </SectionCard>
+
+      <SectionCard title="Evaluation Progress" hint={`${period} review cycle`}>
+        <Stack
+          direction="row"
+          sx={{ justifyContent: "space-between", mb: 0.75 }}
+        >
+          <Typography variant="body2" color="text.secondary">
+            {evaluated} of {periodObjs.length} objectives manager-evaluated
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            {activeHead} active members
+          </Typography>
+        </Stack>
+        <ProgressBar value={evalPct} tone={statusToTone(pctStatus(evalPct))} />
       </SectionCard>
 
       <Grid container spacing={2}>

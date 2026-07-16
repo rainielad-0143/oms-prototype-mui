@@ -1,7 +1,6 @@
 "use client";
 
 import Button from "@mui/material/Button";
-import CheckIcon from "@mui/icons-material/Check";
 import Divider from "@mui/material/Divider";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -9,6 +8,9 @@ import { AppDialog } from "@/app/components/ui/app-dialog";
 import { Tag } from "@/app/components/ui/tag";
 import { Badge } from "@/app/components/ui/badge";
 import { KeyResultList } from "./key-result-list";
+import { ObjectiveProofPanel } from "./objective-proof-panel";
+import { ObjectiveEvidencePanel } from "./objective-evidence-panel";
+import { periodEnd, selfNeverEvaluated } from "@/lib/data/objective-status";
 import type { Objective } from "@/lib/types";
 
 export type ObjectiveDetailDialogProps = {
@@ -45,6 +47,9 @@ export function ObjectiveDetailDialog({ objectiveId, onClose, objectives }: Obje
             <Typography variant="body2" color="text.secondary">
               {objective.period}
             </Typography>
+            <Typography variant="body2" color="text.secondary">
+              🎯 Target {objective.targetDate || periodEnd(objective.period)}
+            </Typography>
           </Stack>
 
           <Typography color="text.secondary">{objective.description}</Typography>
@@ -53,7 +58,7 @@ export function ObjectiveDetailDialog({ objectiveId, onClose, objectives }: Obje
           <Stack spacing={0.75}>
             <Typography sx={{ fontWeight: 700 }}>Self evaluation</Typography>
             <Typography color="text.secondary">
-              {objective.selfPercent != null ? `${objective.selfPercent}%` : "—"}
+              {selfNeverEvaluated(objective) ? "—" : `${objective.selfPercent}%`}
             </Typography>
             <Typography variant="body2" color="text.secondary">
               {objective.selfReport || "No report provided."}
@@ -85,26 +90,16 @@ export function ObjectiveDetailDialog({ objectiveId, onClose, objectives }: Obje
             </>
           )}
 
-          {objective.evidence.length > 0 && (
-            <>
-              <Divider />
-              <Stack spacing={1}>
-                <Typography sx={{ fontWeight: 700 }}>Evidence</Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Auto-collected from GitHub · Backlog · Slack
-                </Typography>
-                <Stack spacing={1}>
-                  {objective.evidence.map((e, i) => (
-                    <Stack key={`${e.src}-${i}`} direction="row" spacing={1} sx={{ alignItems: "center" }}>
-                      <CheckIcon fontSize="small" sx={{ color: "success.main", flexShrink: 0 }} />
-                      <Typography sx={{ flex: 1 }}>{e.text}</Typography>
-                      <Tag>{e.src}</Tag>
-                    </Stack>
-                  ))}
-                </Stack>
-              </Stack>
-            </>
+          {objective.requiresProof && (
+            <ObjectiveProofPanel
+              objective={objective}
+              canSubmit={false}
+              onSubmit={() => {}}
+              onRemove={() => {}}
+            />
           )}
+
+          <ObjectiveEvidencePanel objective={objective} canEdit={false} collapsible={false} />
         </Stack>
       )}
     </AppDialog>

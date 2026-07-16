@@ -3,23 +3,24 @@
 import { useState } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import Grid from "@mui/material/Grid";
 import IconButton from "@mui/material/IconButton";
 import List from "@mui/material/List";
 import ListItem from "@mui/material/ListItem";
-import MenuItem from "@mui/material/MenuItem";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import CloseIcon from "@mui/icons-material/Close";
 import { AppDialog } from "@/app/components/ui/app-dialog";
-import { Tag } from "@/app/components/ui/tag";
-import type { ObjectiveCategory, TemplateCadence, TemplateItem } from "@/lib/types";
+import {
+  EMPTY_OBJECTIVE_FORM_VALUE,
+  ObjectiveFormFields,
+  type ObjectiveFormValue,
+} from "@/app/components/objectives/objective-form-fields";
+import type { TemplateItem } from "@/lib/types";
 
 export type TemplateBuilderInput = {
   name: string;
-  cadence: TemplateCadence;
   description: string;
   items: TemplateItem[];
 };
@@ -30,31 +31,24 @@ export type TemplateBuilderDialogProps = {
   onSave: (input: TemplateBuilderInput) => void;
 };
 
-const CADENCES: TemplateCadence[] = ["Quarterly", "Annual", "Custom"];
-
 /**
- * Build a new objective template from a live, in-dialog list of objectives
- * (category · title · description each). Port of prototype `openTemplateBuilder`.
+ * Build a new Organization-only objective template from a live, in-dialog
+ * list of objectives — each added via the shared `ObjForm` field set (title,
+ * description, weight, focus areas, requires-proof), same as creating an
+ * objective. Port of prototype `openTemplateBuilder`.
  */
 export function TemplateBuilderDialog({ open, onClose, onSave }: TemplateBuilderDialogProps) {
   const [name, setName] = useState("");
-  const [cadence, setCadence] = useState<TemplateCadence>("Quarterly");
   const [items, setItems] = useState<TemplateItem[]>([]);
-
-  const [itemCategory, setItemCategory] = useState<ObjectiveCategory>("organization");
-  const [itemTitle, setItemTitle] = useState("");
-  const [itemDescription, setItemDescription] = useState("");
+  const [itemValue, setItemValue] = useState<ObjectiveFormValue>(EMPTY_OBJECTIVE_FORM_VALUE);
 
   const [itemError, setItemError] = useState("");
   const [saveError, setSaveError] = useState("");
 
   const reset = () => {
     setName("");
-    setCadence("Quarterly");
     setItems([]);
-    setItemCategory("organization");
-    setItemTitle("");
-    setItemDescription("");
+    setItemValue(EMPTY_OBJECTIVE_FORM_VALUE);
     setItemError("");
     setSaveError("");
   };
@@ -65,14 +59,22 @@ export function TemplateBuilderDialog({ open, onClose, onSave }: TemplateBuilder
   };
 
   const handleAddItem = () => {
-    const title = itemTitle.trim();
+    const title = itemValue.title.trim();
     if (!title) {
       setItemError("Give the objective a title before adding.");
       return;
     }
-    setItems((prev) => [...prev, { category: itemCategory, title, description: itemDescription.trim() }]);
-    setItemTitle("");
-    setItemDescription("");
+    setItems((prev) => [
+      ...prev,
+      {
+        title,
+        description: itemValue.description.trim(),
+        weight: itemValue.weight,
+        focusAreas: itemValue.focusAreas,
+        requiresProof: itemValue.requiresProof,
+      },
+    ]);
+    setItemValue(EMPTY_OBJECTIVE_FORM_VALUE);
     setItemError("");
   };
 
@@ -92,8 +94,7 @@ export function TemplateBuilderDialog({ open, onClose, onSave }: TemplateBuilder
     }
     onSave({
       name: trimmedName,
-      cadence,
-      description: `${items.length} objective${items.length === 1 ? "" : "s"} · ${cadence.toLowerCase()}`,
+      description: `${items.length} objective${items.length === 1 ? "" : "s"}`,
       items,
     });
     reset();
@@ -115,70 +116,19 @@ export function TemplateBuilderDialog({ open, onClose, onSave }: TemplateBuilder
       }
     >
       <Stack spacing={2}>
-        <Grid container spacing={2}>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
-              label="Template name"
-              placeholder="e.g. Q Engineering Baseline"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              fullWidth
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
-              select
-              label="Cadence"
-              value={cadence}
-              onChange={(e) => setCadence(e.target.value as TemplateCadence)}
-              fullWidth
-            >
-              {CADENCES.map((c) => (
-                <MenuItem key={c} value={c}>
-                  {c}
-                </MenuItem>
-              ))}
-            </TextField>
-          </Grid>
-        </Grid>
+        <TextField
+          label="Template name"
+          placeholder="e.g. Q Engineering Baseline"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          fullWidth
+        />
 
         <Paper variant="outlined" sx={{ p: 2 }}>
           <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>
-            Add objective
+            Add objective <Typography component="span" variant="caption" color="text.secondary">· same fields as creating an objective · Organization-only</Typography>
           </Typography>
-          <Grid container spacing={2}>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <TextField
-                select
-                label="Category"
-                value={itemCategory}
-                onChange={(e) => setItemCategory(e.target.value as ObjectiveCategory)}
-                fullWidth
-              >
-                <MenuItem value="organization">Organization</MenuItem>
-                <MenuItem value="personal">Personal</MenuItem>
-              </TextField>
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <TextField
-                label="Title"
-                placeholder="e.g. Improve Code Quality"
-                value={itemTitle}
-                onChange={(e) => setItemTitle(e.target.value)}
-                fullWidth
-              />
-            </Grid>
-          </Grid>
-          <TextField
-            label="Description"
-            placeholder="What should this objective achieve?"
-            value={itemDescription}
-            onChange={(e) => setItemDescription(e.target.value)}
-            multiline
-            minRows={2}
-            fullWidth
-            sx={{ mt: 2 }}
-          />
+          <ObjectiveFormFields value={itemValue} onChange={setItemValue} />
           {itemError && (
             <Typography variant="body2" color="error" sx={{ mt: 1 }}>
               {itemError}
@@ -207,10 +157,7 @@ export function TemplateBuilderDialog({ open, onClose, onSave }: TemplateBuilder
                   }
                 >
                   <Stack spacing={0.25} sx={{ pr: 4 }}>
-                    <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-                      <Typography sx={{ fontWeight: 600 }}>{item.title}</Typography>
-                      <Tag>{item.category === "organization" ? "Org" : "Personal"}</Tag>
-                    </Stack>
+                    <Typography sx={{ fontWeight: 600 }}>{item.title}</Typography>
                     {item.description && (
                       <Typography variant="caption" color="text.secondary">
                         {item.description}

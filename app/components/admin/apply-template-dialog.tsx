@@ -17,19 +17,24 @@ export type ApplyTemplateDialogProps = {
   employees: Employee[];
   objectives: Objective[];
   period: string;
-  limits: { organization: number; personal: number };
+  /** Only the organization cap applies — templates are Organization-only. */
+  limits: { organization: number };
   onClose: () => void;
-  addOrganizationObjective: (owner: string, ownerInitials: string, input: { title: string; description: string }) => void;
-  addPersonalObjective: (owner: string, ownerInitials: string, input: { title: string; description: string }) => void;
+  addOrganizationObjective: (
+    owner: string,
+    ownerInitials: string,
+    input: { title: string; description: string; weight?: string; focusAreas?: string[]; requiresProof?: boolean },
+  ) => void;
   showToast: (message: string) => void;
 };
 
 /**
- * Apply a template to one or more members: bulk-create its objectives for the
- * current period, honoring caps and skipping duplicate titles. Since the
- * objectives-session mutators are async (React state), running counts and
- * title sets are tracked locally per member across the applied items so caps
- * are enforced correctly within a single apply — mirrors prototype `applyTemplate`.
+ * Apply a template to one or more members: bulk-create its Organization
+ * objectives for the current period, honoring the org cap and skipping
+ * duplicate titles. Since the objectives-session mutators are async (React
+ * state), running counts and title sets are tracked locally per member across
+ * the applied items so the cap is enforced correctly within a single apply —
+ * mirrors prototype `applyTemplate`.
  */
 export function ApplyTemplateDialog({
   template,
@@ -39,7 +44,6 @@ export function ApplyTemplateDialog({
   limits,
   onClose,
   addOrganizationObjective,
-  addPersonalObjective,
   showToast,
 }: ApplyTemplateDialogProps) {
   const [selected, setSelected] = useState<string[]>([]);
@@ -61,7 +65,7 @@ export function ApplyTemplateDialog({
   };
 
   const preview: CheckListItem[] = template.items.map((i) => ({
-    text: `${i.title} · ${i.category === "organization" ? "Org" : "Personal"}`,
+    text: i.title,
     done: true,
   }));
 
@@ -75,24 +79,24 @@ export function ApplyTemplateDialog({
     selected.forEach((name) => {
       const employee = employees.find((e) => e.name === name);
       if (!employee) return;
-      const mine = objectives.filter((o) => o.owner === name && o.period === period && !o.archived);
-      let orgCount = mine.filter((o) => o.category === "organization").length;
-      let personalCount = mine.filter((o) => o.category === "personal").length;
+      const mine = objectives.filter(
+        (o) => o.owner === name && o.period === period && o.category === "organization" && !o.archived,
+      );
+      let orgCount = mine.length;
       const titles = new Set(mine.map((o) => o.title));
       template.items.forEach((item) => {
-        const cap = item.category === "organization" ? limits.organization : limits.personal;
-        const count = item.category === "organization" ? orgCount : personalCount;
-        if (count >= cap || titles.has(item.title)) {
+        if (orgCount >= limits.organization || titles.has(item.title)) {
           skipped++;
           return;
         }
-        if (item.category === "organization") {
-          addOrganizationObjective(name, employee.initials, { title: item.title, description: item.description });
-          orgCount++;
-        } else {
-          addPersonalObjective(name, employee.initials, { title: item.title, description: item.description });
-          personalCount++;
-        }
+        addOrganizationObjective(name, employee.initials, {
+          title: item.title,
+          description: item.description,
+          weight: item.weight,
+          focusAreas: item.focusAreas,
+          requiresProof: item.requiresProof,
+        });
+        orgCount++;
         titles.add(item.title);
         added++;
       });
@@ -121,8 +125,8 @@ export function ApplyTemplateDialog({
     >
       <Stack spacing={2}>
         <Typography variant="body2" color="text.secondary" sx={{ mt: -1 }}>
-          {template.cadence} · seeds {template.items.length} objective{template.items.length === 1 ? "" : "s"} per
-          member for {period}
+          Seeds {template.items.length} organization objective{template.items.length === 1 ? "" : "s"} per member for{" "}
+          {period}
         </Typography>
         <Box>
           <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", mb: 0.5 }}>
@@ -158,8 +162,7 @@ export function ApplyTemplateDialog({
         </Typography>
         <CheckList items={preview} />
         <Typography variant="caption" color="text.secondary">
-          Objectives already at the cap or with a matching title are skipped (org {limits.organization} · personal{" "}
-          {limits.personal}).
+          Objectives already at the cap or with a matching title are skipped (org {limits.organization}).
         </Typography>
         {error && (
           <Typography variant="body2" color="error">

@@ -36,22 +36,37 @@ function nextId(existing: PeerReview[]): number {
 const pairExists = (existing: PeerReview[], reviewer: string, subject: string, cycleId: string) =>
   existing.some((r) => r.reviewer === reviewer && r.subject === subject && r.cycleId === cycleId);
 
+/** Result of {@link generateAssignments} — the new list plus counts mirroring the prototype's `PeerAssign.generate` `{added, skipped}`. */
+export type GenerateAssignmentsResult = {
+  reviews: PeerReview[];
+  /** Newly-created (reviewer, subject, cycle) pairs. */
+  added: number;
+  /** Pairs that already existed and were left untouched. */
+  skipped: number;
+};
+
 /**
  * Generate all-pairs assignments per active project for a cycle. Idempotent:
  * an existing (reviewer, subject, cycle) triple is skipped, so re-running only
  * adds missing pairs and a pair shared across two projects is created once.
  * Returns a NEW array (existing + additions) — does not mutate the input.
  */
-export function generateAssignments(cycleId: string, existing: PeerReview[] = []): PeerReview[] {
+export function generateAssignments(cycleId: string, existing: PeerReview[] = []): GenerateAssignmentsResult {
   const cyc = cycleById(cycleId);
-  if (!cyc) return existing;
+  if (!cyc) return { reviews: existing, added: 0, skipped: 0 };
   const out = [...existing];
   let id = nextId(out);
+  let added = 0;
+  let skipped = 0;
   PROJECTS.filter((p) => p.active).forEach((p) => {
     const members = membersDuringCycle(p.id, cycleId);
     members.forEach((reviewer) =>
       members.forEach((subject) => {
-        if (reviewer === subject || pairExists(out, reviewer, subject, cycleId)) return;
+        if (reviewer === subject) return;
+        if (pairExists(out, reviewer, subject, cycleId)) {
+          skipped++;
+          return;
+        }
         const rev = empByName(reviewer);
         const subj = empByName(subject);
         out.push({
@@ -69,10 +84,20 @@ export function generateAssignments(cycleId: string, existing: PeerReview[] = []
           rating: null,
           scores: [],
         });
+        added++;
       }),
     );
   });
-  return out;
+  return { reviews: out, added, skipped };
+}
+
+/**
+ * Removes a single assignment by id. Port of prototype `PeerAssign.remove`
+ * (used for the per-reviewer "✕" delete in the leader's expanded detail).
+ * Returns a NEW array — does not mutate the input.
+ */
+export function removeAssignment(id: number, reviews: PeerReview[]): PeerReview[] {
+  return reviews.filter((r) => r.id !== id);
 }
 
 /**
@@ -81,7 +106,7 @@ export function generateAssignments(cycleId: string, existing: PeerReview[] = []
  * empty in the demo. Returns the seeded PeerReview[].
  */
 export function seedInitialAssignments(): PeerReview[] {
-  const reviews = generateAssignments(CURRENT_CYCLE);
+  const { reviews } = generateAssignments(CURRENT_CYCLE);
   const labels = PEER_REVIEW_TEMPLATE.criteria.map((c) => c.label);
   const mk = (vals: number[]) => labels.map((label, i) => ({ label, rating: vals[i] }));
   const complete = (reviewer: string, subject: string, vals: number[]) => {

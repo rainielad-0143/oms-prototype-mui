@@ -45,13 +45,13 @@ export function AppShell({ children }: AppShellProps) {
     setAuthChecked(true);
   }, [router]);
 
-  // An employee must never sit on a leader-only view (Feedback, Admin).
-  // Guarded by `hydrated` so a leader's persisted role (read from localStorage
-  // after mount) isn't raced by the default "employee" role on a hard refresh
-  // of one of these routes.
+  // An employee must never sit on a leader-only view (Feedback, Reports,
+  // Admin). Guarded by `hydrated` so a leader's persisted role (read from
+  // localStorage after mount) isn't raced by the default "employee" role on
+  // a hard refresh of one of these routes.
   useEffect(() => {
     if (!hydrated || role === "leader") return;
-    if (pathname === "/feedback" || pathname === "/admin") {
+    if (pathname === "/feedback" || pathname === "/admin" || pathname === "/reports") {
       router.replace("/objectives");
     }
   }, [hydrated, role, pathname, router]);
@@ -63,7 +63,7 @@ export function AppShell({ children }: AppShellProps) {
 
   // Hold rendering of leader-only routes until role hydration resolves, so
   // a leader never flashes/bounces due to the default "employee" role.
-  if (!hydrated && (pathname === "/feedback" || pathname === "/admin")) {
+  if (!hydrated && (pathname === "/feedback" || pathname === "/admin" || pathname === "/reports")) {
     return null;
   }
 

@@ -11,7 +11,9 @@ import SettingsIcon from "@mui/icons-material/Settings";
 // Typed port of the `.nav-item` list in prototype/admin-oms/index.html + the
 // leader-only gating rule from prototype/admin-oms/app.js `render()`.
 // "My Feedback" folded into My Objectives; "Evidence Review" moved onto each
-// objective — both removed as standalone nav items.
+// objective — both removed as standalone nav items. Delta v2 patch: `app.js`
+// now gates `reports` alongside `feedback`/`admin` (leader-only), moved after
+// Feedback in the nav order.
 export type NavItem = {
   label: string;
   href: string;
@@ -26,8 +28,8 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "My Objectives", href: "/objectives", icon: TrackChangesIcon },
   { label: "AI Assistant", href: "/ai", icon: AutoAwesomeIcon },
   { label: "Peer Review", href: "/peer-review", icon: StarBorderIcon },
-  { label: "Reports", href: "/reports", icon: AssessmentIcon },
   { label: "Feedback", href: "/feedback", icon: RateReviewIcon, leaderOnly: true, dividerBefore: true },
+  { label: "Reports", href: "/reports", icon: AssessmentIcon, leaderOnly: true },
   { label: "Admin", href: "/admin", icon: SettingsIcon, leaderOnly: true },
 ];
 

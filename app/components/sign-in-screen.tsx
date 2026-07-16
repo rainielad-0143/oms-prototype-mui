@@ -66,7 +66,7 @@ export const ContentClip = (): React.JSX.Element => {
         spacing={0}
         sx={{ position: "relative", zIndex: 1, width: 1, maxWidth: 460, alignItems: "center", textAlign: "center" }}
       >
-        <OmsLogo sx={{ fontSize: 46, color: ACCENT }} />
+        <OmsLogo size={104} />
         <Typography
           component="p"
           sx={{ mt: "12px", fontSize: "13px", fontWeight: 600, color: MUTED }}

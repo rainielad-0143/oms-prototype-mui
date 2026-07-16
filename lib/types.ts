@@ -35,6 +35,8 @@ export type Employee = {
   manager?: string;
   /** OBS-managed access role — distinct from `role` (job title). */
   obsRole?: "employee" | "leader";
+  /** Leader(s) who evaluate this employee — OMS-managed (Admin "Assign Evaluator"). */
+  evaluators?: string[];
 };
 
 export type Evidence = {
@@ -59,6 +61,12 @@ export type Objective = {
   ownerInitials: string;
   category: ObjectiveCategory;
   period: string;
+  /**
+   * Explicit target date (e.g. "2026-06-30"), set at creation. Falls back to
+   * the half-year's period end (`periodEnd` in `objective-status.ts`) when
+   * unset — see the card/detail "🎯 Target" display.
+   */
+  targetDate?: string;
   description: string;
   selfPercent: number;
   selfReport: string;
@@ -79,6 +87,25 @@ export type Objective = {
   evidenceNotes: string;
   /** Excludes an objective from current-period review flows (e.g. Evidence Review). */
   archived?: boolean;
+  /** Weight/measurement note set at creation time (shared `ObjForm` field). Freeform, e.g. "30% · measured by PR merge rate". */
+  weight: string;
+  /** Where this objective's progress/evidence is measured (multi-select, e.g. GitHub/Backlog/Peer Review). Distinct from `category`. */
+  focusAreas: string[];
+  /** Whether the owner must attach Proof of Output before the objective can be marked 100% complete. Set at creation. */
+  requiresProof: boolean;
+  /** Owner-submitted proof (link or image) evidencing the result. Only rendered/collected when `requiresProof`. */
+  proofs: Proof[];
+};
+
+/**
+ * Owner-submitted proof of output — a link (repo/PR/doc) or an uploaded image
+ * (e.g. a certificate). `image` proofs use an in-memory `URL.createObjectURL`
+ * value (no backend), so they clear on reload.
+ */
+export type Proof = {
+  kind: "link" | "image";
+  value: string;
+  name: string;
 };
 
 /**
@@ -313,19 +340,24 @@ export type Team = {
   active: boolean;
 };
 
-export type TemplateCadence = "Quarterly" | "Annual" | "Custom";
-
+/**
+ * A single objective seeded by a template — Organization-only (templates no
+ * longer carry a per-item category). Uses the same `weight`/`focusAreas`/
+ * `requiresProof` fields as the shared `ObjForm` (`objective-form-fields.tsx`)
+ * so template items and manually-created objectives share one shape.
+ */
 export type TemplateItem = {
-  category: ObjectiveCategory;
   title: string;
   description: string;
+  weight: string;
+  focusAreas: string[];
+  requiresProof: boolean;
 };
 
-/** Reusable objective template — applied to seed one or more members' objectives. */
+/** Reusable objective template — Organization-only; applied to seed one or more members' objectives. */
 export type ObjectiveTemplate = {
   id: number;
   name: string;
-  cadence: TemplateCadence;
   description: string;
   items: TemplateItem[];
 };

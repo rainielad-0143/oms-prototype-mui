@@ -35,11 +35,12 @@ export function Sidebar({ onNavigate }: SidebarProps) {
   return (
     <Stack sx={{ height: "100%", width: "100%", px: 1.75, py: 2.25, justifyContent: "space-between" }}>
       <Box>
-        <Stack direction="row" spacing={1.25} sx={{ alignItems: "flex-start", px: 1, pb: 2.5 }}>
-          <OmsLogo sx={{ color: "primary.main", fontSize: 22, flexShrink: 0 }} />
-          <Typography sx={{ fontWeight: 700, fontSize: 13, lineHeight: 1.25, letterSpacing: 0 }}>
-            SUN* PH Objective Management System (OMS)
-          </Typography>
+        <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", justifyContent: "center", px: 1, pb: 2.5 }}>
+          <OmsLogo size={40} />
+          <Stack sx={{ lineHeight: 1.15 }}>
+            <Typography sx={{ fontWeight: 700, fontSize: 15, letterSpacing: "-0.01em" }}>SUN* OMS</Typography>
+            <Typography sx={{ fontSize: 11, color: "text.secondary" }}>PH Objective Management System</Typography>
+          </Stack>
         </Stack>
         <Typography
           sx={{
