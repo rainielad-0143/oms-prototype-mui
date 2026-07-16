@@ -24,6 +24,7 @@ import { LIMITS } from "@/lib/data/objectives";
 import { ORG_DEPARTMENTS, TEAMS } from "@/lib/data/org";
 import { OBJECTIVE_TEMPLATES } from "@/lib/data/objective-templates";
 import type { Employee, ObjectiveTemplate, OrgDepartment, Team } from "@/lib/types";
+import { PageStack } from "@/lib/theme/components";
 
 type AdminTab = "users" | "departments" | "teams" | "templates";
 
@@ -127,7 +128,7 @@ export default function AdminPage() {
   };
 
   return (
-    <Stack spacing={2}>
+    <PageStack spacing={2}>
       <ToggleButtonGroup
         exclusive
         value={tab}
@@ -227,6 +228,6 @@ export default function AdminPage() {
       <TemplateBuilderDialog open={builderOpen} onClose={() => setBuilderOpen(false)} onSave={handleSaveTemplateBuilder} />
 
       {toastElement}
-    </Stack>
+    </PageStack>
   );
 }

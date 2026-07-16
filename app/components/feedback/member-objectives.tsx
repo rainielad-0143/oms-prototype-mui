@@ -11,6 +11,7 @@ import { Tag } from "@/app/components/ui/tag";
 import { objectivesByCategory } from "@/lib/data/selectors";
 import { LIMITS } from "@/lib/data/objectives";
 import type { Objective } from "@/lib/types";
+import { EmptyStateText } from "@/lib/theme/components";
 
 export type MemberObjectivesProps = {
   subjectName: string;
@@ -117,9 +118,7 @@ export function MemberObjectives({
         evaluation per objective.
       </Typography>
       {objectives.length === 0 ? (
-        <Typography sx={{ color: "text.secondary", textAlign: "center", py: 3 }}>
-          No objectives for {subjectName} yet.
-        </Typography>
+        <EmptyStateText>No objectives for {subjectName} yet.</EmptyStateText>
       ) : (
         <Stack>
           {objectives.map((o) => (

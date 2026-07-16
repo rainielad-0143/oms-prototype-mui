@@ -14,6 +14,7 @@ import { Tag } from "@/app/components/ui/tag";
 import { Badge } from "@/app/components/ui/badge";
 import { Stars } from "@/app/components/ui/stars";
 import type { PeerReview } from "@/lib/types";
+import { EmptyStateText } from "@/lib/theme/components";
 
 export type MyRequestsTabProps = {
   reviews: PeerReview[];
@@ -56,9 +57,7 @@ export function MyRequestsTab({ reviews, currentUserName, onRequestReview }: MyR
             {mine.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={5}>
-                  <Typography color="text.secondary" sx={{ textAlign: "center", py: 3 }}>
-                    You haven&apos;t requested any peer reviews yet.
-                  </Typography>
+                  <EmptyStateText>You haven&apos;t requested any peer reviews yet.</EmptyStateText>
                 </TableCell>
               </TableRow>
             ) : (

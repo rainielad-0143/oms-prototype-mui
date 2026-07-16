@@ -8,6 +8,7 @@ import { PersonCell } from "@/app/components/ui/person-cell";
 import { Tag } from "@/app/components/ui/tag";
 import { ReviewDoneCard } from "@/app/components/peer-review/review-done-card";
 import type { PeerReview } from "@/lib/types";
+import { EmptyStateText } from "@/lib/theme/components";
 
 export type ToReviewTabProps = {
   reviews: PeerReview[];
@@ -35,9 +36,7 @@ export function ToReviewTab({ reviews, currentUserName, onWriteReview }: ToRevie
       <Stack spacing={1.5}>
         {pending.length === 0 ? (
           <SectionCard>
-            <Typography color="text.secondary" sx={{ textAlign: "center", py: 3 }}>
-              No pending reviews assigned to you.
-            </Typography>
+            <EmptyStateText>No pending reviews assigned to you.</EmptyStateText>
           </SectionCard>
         ) : (
           pending.map((r) => (

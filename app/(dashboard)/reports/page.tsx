@@ -10,6 +10,7 @@ import { ReportDraftDialog } from "@/app/components/reports/report-draft-dialog"
 import { useRole } from "@/app/providers/role-provider";
 import { PERIOD, REPORT_SETS } from "@/lib/data";
 import type { ReportFormat } from "@/lib/data/reports";
+import { PageStack, SectionHeading } from "@/lib/theme/components";
 
 /**
  * Reports & Export — role-scoped report catalog with mocked generate/export
@@ -29,11 +30,9 @@ export default function ReportsPage() {
   };
 
   return (
-    <Stack spacing={2}>
+    <PageStack spacing={2}>
       <Stack spacing={0.25}>
-        <Typography variant="interSemiBold" component="h2">
-          Reports &amp; Export
-        </Typography>
+        <SectionHeading>Reports &amp; Export</SectionHeading>
         <Typography variant="body2" color="text.secondary">
           Generate and export {scope} reports · {PERIOD}
         </Typography>
@@ -53,6 +52,6 @@ export default function ReportsPage() {
 
       <ReportDraftDialog reportName={draftReport} onClose={() => setDraftReport(null)} onExport={handleExport} />
       {toastElement}
-    </Stack>
+    </PageStack>
   );
 }

@@ -11,6 +11,7 @@ import { Tag } from "@/app/components/ui/tag";
 import { useCurrentUser } from "@/lib/hooks/use-current-user";
 import { useObjectivesSession } from "@/app/providers/objectives-session-provider";
 import { objectivesByOwner } from "@/lib/data/selectors";
+import { EmptyStateText, PageStack, SectionHeading } from "@/lib/theme/components";
 
 /**
  * "My Feedback" — the feedback the signed-in user has received, per objective,
@@ -25,13 +26,11 @@ export default function MyFeedbackPage() {
   const mine = objectivesByOwner(objectives, currentUser.name, viewedPeriod);
 
   return (
-    <Stack spacing={2}>
+    <PageStack spacing={2}>
       <PeriodSelector periods={periods} current={period} value={viewedPeriod} onChange={setViewedPeriod} />
 
       <Stack spacing={0.25}>
-        <Typography variant="interSemiBold" component="h2">
-          My Feedback
-        </Typography>
+        <SectionHeading>My Feedback</SectionHeading>
         <Typography variant="body2" color="text.secondary">
           Manager evaluations per objective · {viewedPeriod}
         </Typography>
@@ -39,9 +38,7 @@ export default function MyFeedbackPage() {
 
       {mine.length === 0 ? (
         <SectionCard>
-          <Typography color="text.secondary" sx={{ textAlign: "center", py: 3.75 }}>
-            No objectives for {viewedPeriod}.
-          </Typography>
+          <EmptyStateText sx={{ py: 3.75 }}>No objectives for {viewedPeriod}.</EmptyStateText>
         </SectionCard>
       ) : (
         <Stack spacing={1.5}>
@@ -69,9 +66,7 @@ export default function MyFeedbackPage() {
                       </Typography>
                     </>
                   ) : (
-                    <Typography color="text.secondary" sx={{ textAlign: "center", py: 2.5 }}>
-                      Awaiting your leader&apos;s evaluation.
-                    </Typography>
+                    <EmptyStateText sx={{ py: 2.5 }}>Awaiting your leader&apos;s evaluation.</EmptyStateText>
                   )}
                 </Stack>
               </SectionCard>
@@ -79,6 +74,6 @@ export default function MyFeedbackPage() {
           })}
         </Stack>
       )}
-    </Stack>
+    </PageStack>
   );
 }

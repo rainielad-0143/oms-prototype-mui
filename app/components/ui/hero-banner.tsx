@@ -1,5 +1,6 @@
 import { Box, Button, Stack, Typography } from "@mui/material";
 import Link from "next/link";
+import { CARD_SHADOW } from "@/lib/theme/shadows";
 
 export type HeroBannerProps = {
   name: string;
@@ -26,7 +27,7 @@ export function HeroBanner({ name, subtitle, ctaHref, ctaLabel = "View Objective
         py: 3.25,
         mb: 2,
         overflow: "hidden",
-        boxShadow: "0 1px 2px rgba(20,22,40,.04), 0 4px 16px rgba(20,22,40,.05)",
+        boxShadow: CARD_SHADOW,
       }}
     >
       <Box>

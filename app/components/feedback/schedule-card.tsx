@@ -7,12 +7,12 @@ import {
   MenuItem,
   Stack,
   TextField,
-  Typography,
 } from "@mui/material";
 import { PersonCell } from "@/app/components/ui/person-cell";
 import { SectionCard } from "@/app/components/ui/section-card";
 import { fmtDateTime, googleCalUrl } from "@/lib/format";
 import type { ScheduledEval, TeamMember } from "@/lib/types";
+import { EmptyStateText } from "@/lib/theme/components";
 
 export type ScheduleCardProps = {
   team: TeamMember[];
@@ -127,9 +127,7 @@ export function ScheduleCard({
       </Stack>
 
       {scheduled.length === 0 ? (
-        <Typography sx={{ color: "text.secondary", textAlign: "center", py: 3 }}>
-          No feedback sessions scheduled.
-        </Typography>
+        <EmptyStateText>No feedback sessions scheduled.</EmptyStateText>
       ) : (
         <Stack>
           {scheduled.map((s, i) => (

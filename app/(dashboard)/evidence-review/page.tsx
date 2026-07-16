@@ -13,6 +13,7 @@ import {
   AttachEvidenceDialog,
   type AttachEvidenceInput,
 } from "@/app/components/evidence-review/attach-evidence-dialog";
+import { PageStack, SectionHeading } from "@/lib/theme/components";
 
 /**
  * "Evidence Review & Curation" — leader reviews evidence auto-collected
@@ -73,12 +74,10 @@ export default function EvidenceReviewPage() {
   };
 
   return (
-    <Stack spacing={2}>
+    <PageStack spacing={2}>
       <Stack direction="row" sx={{ alignItems: "flex-start", justifyContent: "space-between" }}>
         <Stack spacing={0.25}>
-          <Typography variant="interSemiBold" component="h2">
-            Evidence Review &amp; Curation
-          </Typography>
+          <SectionHeading>Evidence Review &amp; Curation</SectionHeading>
           <Typography variant="body2" color="text.secondary">
             {rows.length} item{rows.length === 1 ? "" : "s"} · {curatedCount} curated · {period}
           </Typography>
@@ -104,6 +103,6 @@ export default function EvidenceReviewPage() {
       />
 
       {toastElement}
-    </Stack>
+    </PageStack>
   );
 }

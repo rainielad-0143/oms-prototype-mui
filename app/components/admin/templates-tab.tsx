@@ -11,6 +11,7 @@ import Typography from "@mui/material/Typography";
 import { SectionCard } from "@/app/components/ui/section-card";
 import { Tag } from "@/app/components/ui/tag";
 import type { ObjectiveTemplate } from "@/lib/types";
+import { SectionHeading } from "@/lib/theme/components";
 
 export type TemplatesTabProps = {
   templates: ObjectiveTemplate[];
@@ -27,9 +28,7 @@ export function TemplatesTab({ templates, period, limits, onNew, onApply, onDele
     <Stack spacing={1.5}>
       <Stack direction="row" sx={{ alignItems: "flex-start", justifyContent: "space-between" }}>
         <Stack spacing={0.25}>
-          <Typography variant="interSemiBold" component="h2">
-            Objective Templates
-          </Typography>
+          <SectionHeading>Objective Templates</SectionHeading>
           <Typography variant="body2" color="text.secondary">
             {templates.length} reusable templates · build once, assign to many
           </Typography>

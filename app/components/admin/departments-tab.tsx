@@ -11,6 +11,7 @@ import Typography from "@mui/material/Typography";
 import { SectionCard } from "@/app/components/ui/section-card";
 import { StatusBadge } from "@/app/components/admin/admin-shared";
 import type { Employee, OrgDepartment, Team } from "@/lib/types";
+import { SectionHeading } from "@/lib/theme/components";
 
 export type DepartmentsTabProps = {
   departments: OrgDepartment[];
@@ -26,9 +27,7 @@ export function DepartmentsTab({ departments, teams, employees, onAdd, onManage 
     <Stack spacing={1.5}>
       <Stack direction="row" sx={{ alignItems: "flex-start", justifyContent: "space-between" }}>
         <Stack spacing={0.25}>
-          <Typography variant="interSemiBold" component="h2">
-            Departments
-          </Typography>
+          <SectionHeading>Departments</SectionHeading>
           <Typography variant="body2" color="text.secondary">
             {departments.length} departments · organizational grouping
           </Typography>

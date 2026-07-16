@@ -9,6 +9,7 @@ import { ObjectiveAssessmentCard } from "@/app/components/objectives/objective-a
 import { CreateObjectiveDialog } from "@/app/components/objectives/create-objective-dialog";
 import { SectionCard } from "@/app/components/ui/section-card";
 import { PeriodSelector } from "@/app/components/ui/period-selector";
+import { PageStack, SectionHeading, EmptyStateText } from "@/lib/theme/components";
 import { objectivesByOwner, objectivesByCategory, countByCategory } from "@/lib/data/selectors";
 import { LIMITS } from "@/lib/data/objectives";
 import { useCurrentUser } from "@/lib/hooks/use-current-user";
@@ -52,16 +53,14 @@ export default function ObjectivesPage() {
   const renderSection = (title: string, sub: string, items: Objective[], emptyMessage: string) => (
     <Stack spacing={1.5}>
       <Stack spacing={0.25}>
-        <Typography variant="interSemiBold" component="h2">
-          {title}
-        </Typography>
+        <SectionHeading>{title}</SectionHeading>
         <Typography variant="body2" color="text.secondary">
           {sub}
         </Typography>
       </Stack>
       {items.length === 0 ? (
         <SectionCard>
-          <Typography sx={{ color: "text.secondary", textAlign: "center", py: 3 }}>{emptyMessage}</Typography>
+          <EmptyStateText>{emptyMessage}</EmptyStateText>
         </SectionCard>
       ) : (
         items.map((o) => (
@@ -77,7 +76,7 @@ export default function ObjectivesPage() {
   );
 
   return (
-    <Stack spacing={2.5}>
+    <PageStack spacing={2.5}>
       <PeriodSelector
         periods={periods}
         current={period}
@@ -121,9 +120,7 @@ export default function ObjectivesPage() {
       <Stack spacing={1.5}>
         <Stack direction="row" spacing={2} sx={{ alignItems: "center", justifyContent: "space-between" }}>
           <Stack spacing={0.25}>
-            <Typography variant="interSemiBold" component="h2">
-              Personal Objectives
-            </Typography>
+            <SectionHeading>Personal Objectives</SectionHeading>
             <Typography variant="body2" color="text.secondary">
               {personal.length} of {LIMITS.personal} · set by you
             </Typography>
@@ -136,9 +133,7 @@ export default function ObjectivesPage() {
         </Stack>
         {personal.length === 0 ? (
           <SectionCard>
-            <Typography sx={{ color: "text.secondary", textAlign: "center", py: 3 }}>
-              No personal objectives yet
-            </Typography>
+            <EmptyStateText>No personal objectives yet</EmptyStateText>
           </SectionCard>
         ) : (
           personal.map((o) => (
@@ -157,6 +152,6 @@ export default function ObjectivesPage() {
         onClose={() => setCreateOpen(false)}
         onCreate={(input) => addPersonalObjective(currentUser.name, currentUser.initials, input)}
       />
-    </Stack>
+    </PageStack>
   );
 }

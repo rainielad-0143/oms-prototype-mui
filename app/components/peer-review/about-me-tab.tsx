@@ -7,6 +7,7 @@ import { SectionCard } from "@/app/components/ui/section-card";
 import { Stars } from "@/app/components/ui/stars";
 import { ReviewDoneCard } from "@/app/components/peer-review/review-done-card";
 import type { PeerReview } from "@/lib/types";
+import { EmptyStateText } from "@/lib/theme/components";
 
 export type AboutMeTabProps = {
   reviews: PeerReview[];
@@ -54,9 +55,7 @@ export function AboutMeTab({ reviews, currentUserName }: AboutMeTabProps) {
       <Stack spacing={1.5}>
         {about.length === 0 ? (
           <SectionCard>
-            <Typography color="text.secondary" sx={{ textAlign: "center", py: 3 }}>
-              No completed peer reviews about you yet.
-            </Typography>
+            <EmptyStateText>No completed peer reviews about you yet.</EmptyStateText>
           </SectionCard>
         ) : (
           about.map((r) => <ReviewDoneCard key={r.id} review={r} showReviewer />)

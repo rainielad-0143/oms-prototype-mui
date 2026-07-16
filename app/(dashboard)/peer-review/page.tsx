@@ -15,6 +15,7 @@ import { AboutMeTab } from "@/app/components/peer-review/about-me-tab";
 import { WriteReviewDialog } from "@/app/components/peer-review/write-review-dialog";
 import { RequestReviewDialog, type RequestReviewInput } from "@/app/components/peer-review/request-review-dialog";
 import type { PeerReview } from "@/lib/types";
+import { PageStack } from "@/lib/theme/components";
 
 type PeerTab = "to-review" | "my-requests" | "about-me";
 
@@ -74,7 +75,7 @@ export default function PeerReviewPage() {
   };
 
   return (
-    <Stack spacing={2}>
+    <PageStack spacing={2}>
       <ToggleButtonGroup
         exclusive
         value={tab}
@@ -116,6 +117,6 @@ export default function PeerReviewPage() {
       />
 
       {toastElement}
-    </Stack>
+    </PageStack>
   );
 }

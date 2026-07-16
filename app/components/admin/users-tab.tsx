@@ -14,6 +14,7 @@ import { Tag } from "@/app/components/ui/tag";
 import { Badge } from "@/app/components/ui/badge";
 import { StatusBadge } from "@/app/components/admin/admin-shared";
 import type { Employee } from "@/lib/types";
+import { SectionHeading } from "@/lib/theme/components";
 
 export type UsersTabProps = {
   users: Employee[];
@@ -30,9 +31,7 @@ export function UsersTab({ users, onManage, onSync }: UsersTabProps) {
     <Stack spacing={1.5}>
       <Stack direction="row" sx={{ alignItems: "flex-start", justifyContent: "space-between" }}>
         <Stack spacing={0.25}>
-          <Typography variant="interSemiBold" component="h2">
-            Users
-          </Typography>
+          <SectionHeading>Users</SectionHeading>
           <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
             <Typography variant="body2" color="text.secondary">
               {users.length} users ·

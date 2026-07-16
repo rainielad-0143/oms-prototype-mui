@@ -17,6 +17,7 @@ import { useObjectivesSession } from "@/app/providers/objectives-session-provide
 import { objectivesByOwner } from "@/lib/data/selectors";
 import { GOOGLE_CAL, TEAM_ROSTER } from "@/lib/data/evaluations";
 import { fmtDateTime } from "@/lib/format";
+import { PageStack } from "@/lib/theme/components";
 
 /**
  * "Feedback" — leader gives per-objective evaluations to their team.
@@ -111,7 +112,7 @@ export default function FeedbackPage() {
   };
 
   return (
-    <Stack spacing={2}>
+    <PageStack spacing={2}>
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, md: 6 }}>
           <TeamList team={TEAM_ROSTER} counts={counts} selectedIndex={subjectIdx} onSelect={selectSubject} />
@@ -163,6 +164,6 @@ export default function FeedbackPage() {
       )}
 
       {toastElement}
-    </Stack>
+    </PageStack>
   );
 }

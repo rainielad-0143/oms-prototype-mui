@@ -1,9 +1,10 @@
-import { Button, Stack, Typography } from "@mui/material";
+import { Button, Stack } from "@mui/material";
 import { PersonCell } from "@/app/components/ui/person-cell";
 import { SectionCard } from "@/app/components/ui/section-card";
 import { Tag } from "@/app/components/ui/tag";
 import { Badge } from "@/app/components/ui/badge";
 import type { TeamMember } from "@/lib/types";
+import { EmptyStateText } from "@/lib/theme/components";
 
 export type MemberEvalCount = { evaluated: number; total: number };
 
@@ -38,9 +39,7 @@ export function TeamList({ team, counts, selectedIndex, onSelect }: TeamListProp
   if (team.length === 0) {
     return (
       <SectionCard title="Your Team">
-        <Typography sx={{ color: "text.secondary", textAlign: "center", py: 3 }}>
-          No team members to give feedback to.
-        </Typography>
+        <EmptyStateText>No team members to give feedback to.</EmptyStateText>
       </SectionCard>
     );
   }

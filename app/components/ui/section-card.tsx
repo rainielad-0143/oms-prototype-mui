@@ -1,5 +1,6 @@
-import { Box, Paper, Stack, Typography } from "@mui/material";
+import { Box, Stack, Typography } from "@mui/material";
 import type React from "react";
+import { DashboardCard } from "@/lib/theme/components";
 
 export type SectionCardProps = {
   title?: React.ReactNode;
@@ -11,14 +12,7 @@ export type SectionCardProps = {
 /** Replaces prototype `.card` / `.card-title`. Server-safe (no hooks). */
 export function SectionCard({ title, hint, action, children }: SectionCardProps) {
   return (
-    <Paper
-      variant="outlined"
-      sx={{
-        p: 2.25,
-        borderColor: "divider",
-        boxShadow: "0 1px 2px rgba(20,22,40,.04), 0 4px 16px rgba(20,22,40,.05)",
-      }}
-    >
+    <DashboardCard>
       {(title || action || hint) && (
         <Stack
           direction="row"
@@ -47,7 +41,7 @@ export function SectionCard({ title, hint, action, children }: SectionCardProps)
         </Stack>
       )}
       {children}
-    </Paper>
+    </DashboardCard>
   );
 }
 

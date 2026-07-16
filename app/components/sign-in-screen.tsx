@@ -3,6 +3,7 @@
 import { Box, Divider, Stack, Typography } from "@mui/material";
 import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { CARD_SHADOW } from "@/lib/theme/shadows";
 
 // Prototype login palette (evergreen). Matched 1:1 to prototype/styles.css
 // `.auth*` / `.google-btn` tokens so the mocked login looks identical.
@@ -14,7 +15,7 @@ const FAINT = "#9aa89c";
 const TEXT = "#2b302c";
 const BORDER = "#e8eee7";
 const ACCENT_SOFT = "#e9f4dc";
-const BTN_SHADOW = "0 1px 2px rgba(20,22,40,.04), 0 4px 16px rgba(20,22,40,.05)";
+const BTN_SHADOW = CARD_SHADOW;
 
 /**
  * Mocked, centered single-button sign-in — port of prototype `login.html`

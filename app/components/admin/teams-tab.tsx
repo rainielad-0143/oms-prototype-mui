@@ -12,6 +12,7 @@ import { SectionCard } from "@/app/components/ui/section-card";
 import { Tag } from "@/app/components/ui/tag";
 import { StatusBadge } from "@/app/components/admin/admin-shared";
 import type { Team } from "@/lib/types";
+import { SectionHeading } from "@/lib/theme/components";
 
 export type TeamsTabProps = {
   teams: Team[];
@@ -25,9 +26,7 @@ export function TeamsTab({ teams, onAdd, onManage }: TeamsTabProps) {
     <Stack spacing={1.5}>
       <Stack direction="row" sx={{ alignItems: "flex-start", justifyContent: "space-between" }}>
         <Stack spacing={0.25}>
-          <Typography variant="interSemiBold" component="h2">
-            Teams
-          </Typography>
+          <SectionHeading>Teams</SectionHeading>
           <Typography variant="body2" color="text.secondary">
             {teams.length} teams · membership &amp; department mapping
           </Typography>
