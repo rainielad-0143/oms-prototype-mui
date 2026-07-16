@@ -9,6 +9,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { SectionCard } from "@/app/components/ui/section-card";
 import { Badge } from "@/app/components/ui/badge";
+import { KeyResultList } from "./key-result-list";
 import { objAchieved, isSelfEditable } from "@/lib/data/objective-status";
 import type { Objective } from "@/lib/types";
 
@@ -17,6 +18,10 @@ export type ObjectiveAssessmentCardProps = {
   currentPeriod: string;
   /** Commit the owner's self-assessment (only called while unlocked). */
   onSaveSelf: (id: number, input: { selfPercent: number; selfReport: string }) => void;
+  /** Owner edits a key result's current value inline (unlocked objectives). */
+  onChangeKeyResultCurrent?: (objId: number, index: number, current: number) => void;
+  /** Open the key-result editor for this objective. */
+  onEditKeyResults?: (objective: Objective) => void;
 };
 
 /**
@@ -28,7 +33,13 @@ export type ObjectiveAssessmentCardProps = {
  *
  * Mount with `key={objective.id}` so the local edit buffer resets per objective.
  */
-export function ObjectiveAssessmentCard({ objective, currentPeriod, onSaveSelf }: ObjectiveAssessmentCardProps) {
+export function ObjectiveAssessmentCard({
+  objective,
+  currentPeriod,
+  onSaveSelf,
+  onChangeKeyResultCurrent,
+  onEditKeyResults,
+}: ObjectiveAssessmentCardProps) {
   const achieved = objAchieved(objective);
   const evaluated = objective.managerPercent != null;
   const canEdit = isSelfEditable(objective, currentPeriod);
@@ -107,6 +118,12 @@ export function ObjectiveAssessmentCard({ objective, currentPeriod, onSaveSelf }
                 )}
               </Box>
             )}
+            <KeyResultList
+              keyResults={objective.keyResults}
+              editable={canEdit}
+              onChangeCurrent={(i, current) => onChangeKeyResultCurrent?.(objective.id, i, current)}
+              onEdit={() => onEditKeyResults?.(objective)}
+            />
           </Grid>
 
           <Grid size={{ xs: 12, sm: 6 }}>

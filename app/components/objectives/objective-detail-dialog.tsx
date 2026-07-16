@@ -8,6 +8,7 @@ import Typography from "@mui/material/Typography";
 import { AppDialog } from "@/app/components/ui/app-dialog";
 import { Tag } from "@/app/components/ui/tag";
 import { Badge } from "@/app/components/ui/badge";
+import { KeyResultList } from "./key-result-list";
 import type { Objective } from "@/lib/types";
 
 export type ObjectiveDetailDialogProps = {
@@ -73,6 +74,16 @@ export function ObjectiveDetailDialog({ objectiveId, onClose, objectives }: Obje
               <Badge tone="gray" label="Pending" />
             )}
           </Stack>
+
+          {objective.keyResults.length > 0 && (
+            <>
+              <Divider />
+              <Stack spacing={0.75}>
+                <Typography sx={{ fontWeight: 700 }}>Key Results</Typography>
+                <KeyResultList keyResults={objective.keyResults} showManagerScore />
+              </Stack>
+            </>
+          )}
 
           {objective.evidence.length > 0 && (
             <>

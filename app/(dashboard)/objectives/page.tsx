@@ -7,6 +7,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { ObjectiveAssessmentCard } from "@/app/components/objectives/objective-assessment-card";
 import { CreateObjectiveDialog } from "@/app/components/objectives/create-objective-dialog";
+import { KeyResultsDialog } from "@/app/components/objectives/key-results-dialog";
 import { SectionCard } from "@/app/components/ui/section-card";
 import { PeriodSelector } from "@/app/components/ui/period-selector";
 import { PageStack, SectionHeading, EmptyStateText } from "@/lib/theme/components";
@@ -34,10 +35,13 @@ export default function ObjectivesPage() {
     setSelfAssessment,
     setMissionStatement,
     startNewPeriod,
+    setKeyResultCurrent,
+    setKeyResults,
   } = useObjectivesSession();
 
   const [viewedPeriod, setViewedPeriod] = useState(period);
   const [createOpen, setCreateOpen] = useState(false);
+  const [editKrObjective, setEditKrObjective] = useState<Objective | null>(null);
 
   const isCurrent = viewedPeriod === period;
   const mine = objectivesByOwner(objectives, currentUser.name, viewedPeriod);
@@ -69,6 +73,8 @@ export default function ObjectivesPage() {
             objective={o}
             currentPeriod={period}
             onSaveSelf={setSelfAssessment}
+            onChangeKeyResultCurrent={setKeyResultCurrent}
+            onEditKeyResults={setEditKrObjective}
           />
         ))
       )}
@@ -142,6 +148,8 @@ export default function ObjectivesPage() {
               objective={o}
               currentPeriod={period}
               onSaveSelf={setSelfAssessment}
+              onChangeKeyResultCurrent={setKeyResultCurrent}
+              onEditKeyResults={setEditKrObjective}
             />
           ))
         )}
@@ -151,6 +159,12 @@ export default function ObjectivesPage() {
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         onCreate={(input) => addPersonalObjective(currentUser.name, currentUser.initials, input)}
+      />
+
+      <KeyResultsDialog
+        objective={editKrObjective}
+        onClose={() => setEditKrObjective(null)}
+        onSave={setKeyResults}
       />
     </PageStack>
   );

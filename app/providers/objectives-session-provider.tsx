@@ -3,7 +3,8 @@
 import React, { createContext, useContext, useMemo, useState } from "react";
 import { OBJECTIVES, PERIOD, PERIODS, MISSION_STATEMENTS } from "@/lib/data/objectives";
 import { nextObjectiveId, nextPeriodLabel } from "@/lib/data/objective-status";
-import type { EvidenceSource, Objective } from "@/lib/types";
+import { deriveManagerPercent } from "@/lib/data/okr";
+import type { EvidenceSource, KeyResult, Objective } from "@/lib/types";
 
 type ObjectivesSessionContextValue = {
   objectives: Objective[];
@@ -33,6 +34,10 @@ type ObjectivesSessionContextValue = {
   removeEvidence: (objId: number, index: number) => void;
   /** Appends a new, pre-curated evidence item to objective `objId`. */
   attachEvidence: (objId: number, input: { src: EvidenceSource; text: string }) => void;
+  /** Owner updates a key result's current value (progress is derived). */
+  setKeyResultCurrent: (objId: number, krIndex: number, current: number) => void;
+  /** Owner replaces an objective's key results; re-derives `managerPercent`. */
+  setKeyResults: (objId: number, keyResults: KeyResult[]) => void;
 };
 
 const ObjectivesSessionContext = createContext<ObjectivesSessionContextValue | undefined>(undefined);
@@ -163,6 +168,28 @@ export const ObjectivesSessionProvider = ({ children }: ObjectivesSessionProvide
     );
   };
 
+  const setKeyResultCurrent: ObjectivesSessionContextValue["setKeyResultCurrent"] = (objId, krIndex, current) => {
+    setObjectives((prev) =>
+      prev.map((o) =>
+        o.id === objId
+          ? { ...o, keyResults: o.keyResults.map((kr, i) => (i === krIndex ? { ...kr, current } : kr)) }
+          : o,
+      ),
+    );
+  };
+
+  const setKeyResults: ObjectivesSessionContextValue["setKeyResults"] = (objId, keyResults) => {
+    setObjectives((prev) =>
+      prev.map((o) => {
+        if (o.id !== objId) return o;
+        // Re-derive the manager % in case KRs changed while some were scored
+        // (mirrors the prototype's editKRs recompute).
+        const updated = { ...o, keyResults };
+        return { ...updated, managerPercent: deriveManagerPercent(updated) };
+      }),
+    );
+  };
+
   const contextValue = useMemo(
     () => ({
       objectives,
@@ -178,6 +205,8 @@ export const ObjectivesSessionProvider = ({ children }: ObjectivesSessionProvide
       toggleEvidenceCurated,
       removeEvidence,
       attachEvidence,
+      setKeyResultCurrent,
+      setKeyResults,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- mutator closures are recreated each render; only the data they close over should trigger a new context value.
     [objectives, period, periods, missionStatements],
