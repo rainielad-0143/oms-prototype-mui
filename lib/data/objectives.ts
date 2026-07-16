@@ -1,4 +1,15 @@
-import type { Objective } from "@/lib/types";
+import type { Objective, KeyResult } from "@/lib/types";
+
+/**
+ * The objective shape before OKR + evidence enrichment. The literals below stay
+ * lean; `keyResults` and the evidence-definition fields are seeded by `enrich()`
+ * so the exported `OBJECTIVES` satisfy the full `Objective` type. Mirrors the
+ * prototype's `ensure()` in objective-okr.js / objective-evidence.js.
+ */
+type RawObjective = Omit<
+  Objective,
+  "keyResults" | "measurement" | "evidenceExpected" | "evidenceSources" | "evidenceNotes"
+>;
 
 /** The currently open half-year. Newest-first alongside `PERIODS`. */
 export const PERIOD = "2026-2nd";
@@ -25,7 +36,7 @@ export const MISSION_STATEMENTS: Record<string, string> = {
 // owner's manager (from Feedback); personal objectives are self-added (from
 // My Objectives). `managerPercent: null` means "not yet evaluated" — the
 // owner's self-assessment stays editable until their manager evaluates it.
-export const OBJECTIVES: Objective[] = [
+const RAW_OBJECTIVES: RawObjective[] = [
   // --- Current period (2026-2nd) ---
   {
     id: 101,
@@ -258,3 +269,74 @@ export const OBJECTIVES: Objective[] = [
     evidence: [],
   },
 ];
+
+// A key-result seed (id + null managerScore are filled by enrich()).
+type KrSeed = Omit<KeyResult, "id" | "managerScore"> & { managerScore?: number };
+
+// Rich key results for flagship objectives (keyed by id); every other objective
+// gets a single fallback KR derived from its self/manager percentages. Ported
+// 1:1 from the prototype's KR_SEED (objective-okr.js).
+const KR_SEED: Record<number, KrSeed[]> = {
+  101: [
+    { title: "Unit test coverage", start: 60, current: 74, target: 80, unit: "%", managerScore: 76 },
+    { title: "Bug tickets closed", start: 0, current: 12, target: 12, unit: "tix", managerScore: 80 },
+  ],
+  102: [
+    { title: "Committed tasks delivered", start: 0, current: 19, target: 22, unit: "tasks" },
+    { title: "Avg cycle-time reduction", start: 0, current: 15, target: 20, unit: "%" },
+  ],
+  110: [{ title: "Coverage on target modules", start: 65, current: 74, target: 80, unit: "%" }],
+  104: [
+    { title: "Screens delivered", start: 0, current: 24, target: 24, unit: "screens", managerScore: 95 },
+    { title: "Design-system sign-off", start: 0, current: 1, target: 1, unit: "approval", managerScore: 95 },
+  ],
+  105: [{ title: "Regression escapes / month", start: 8, current: 5, target: 2, unit: "esc" }],
+  107: [
+    { title: "On-time delivery", start: 70, current: 88, target: 95, unit: "%" },
+    { title: "Sprint carryover", start: 25, current: 12, target: 10, unit: "%" },
+  ],
+  109: [
+    { title: "PR review turnaround", start: 2, current: 1, target: 1, unit: "days" },
+    { title: "Production incidents", start: 13, current: 10, target: 8, unit: "inc" },
+  ],
+};
+
+// Evidence-definition enrichment so panels aren't empty (keyed by objective id).
+// Only fills blanks. Ported from the prototype's DEMO_DEFN (objective-evidence.js).
+const DEMO_DEFN: Record<number, { measurement?: string; evidenceExpected?: string; evidenceNotes?: string }> = {
+  101: { measurement: "PR approval rate ≥ 95% and production bugs ≤ 3 per half.", evidenceExpected: "PR review stats and closed-bug counts.", evidenceNotes: "Pull metrics at half-end from the platform repo." },
+  102: { measurement: "≥ 90% of committed tasks delivered on schedule.", evidenceExpected: "Task completion and cycle-time reports." },
+  110: { measurement: "Unit test coverage reaches 80%.", evidenceExpected: "Coverage report or CI badge.", evidenceNotes: "Auth and platform modules are the priority gaps." },
+  104: { measurement: "All redesign screens delivered and design system approved.", evidenceExpected: "Handoff link plus stakeholder sign-off." },
+  107: { measurement: "Team on-time delivery ≥ 90%; sprint carryover ≤ 10%.", evidenceExpected: "Sprint delivery and carryover metrics." },
+};
+
+let krSeq = 1;
+
+/** Attach OKR key results + evidence-definition fields to a raw objective. */
+function enrich(o: RawObjective): Objective {
+  const seed: KrSeed[] = KR_SEED[o.id] ?? [
+    { title: "Overall progress", start: 0, current: o.selfPercent ?? 0, target: 100, unit: "%", managerScore: o.managerPercent ?? undefined },
+  ];
+  const keyResults: KeyResult[] = seed.map((k) => ({
+    id: `kr${o.id}-${krSeq++}`,
+    managerScore: k.managerScore ?? null,
+    title: k.title,
+    start: k.start,
+    current: k.current,
+    target: k.target,
+    unit: k.unit,
+  }));
+  const defn = DEMO_DEFN[o.id] ?? {};
+  return {
+    ...o,
+    keyResults,
+    measurement: defn.measurement ?? "",
+    evidenceExpected: defn.evidenceExpected ?? "",
+    evidenceSources: [...new Set((o.evidence ?? []).map((e) => e.src))],
+    evidenceNotes: defn.evidenceNotes ?? "",
+  };
+}
+
+/** Fully-typed objectives: raw literals enriched with OKR + evidence fields. */
+export const OBJECTIVES: Objective[] = RAW_OBJECTIVES.map(enrich);

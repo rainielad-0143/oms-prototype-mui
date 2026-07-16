@@ -77,6 +77,11 @@ export const ObjectivesSessionProvider = ({ children }: ObjectivesSessionProvide
         managerPercent: null,
         managerComment: "",
         evidence: [],
+        keyResults: [],
+        measurement: "",
+        evidenceExpected: "",
+        evidenceSources: [],
+        evidenceNotes: "",
       },
     ]);
   };
@@ -101,6 +106,11 @@ export const ObjectivesSessionProvider = ({ children }: ObjectivesSessionProvide
         managerPercent: null,
         managerComment: "",
         evidence: [],
+        keyResults: [],
+        measurement: "",
+        evidenceExpected: "",
+        evidenceSources: [],
+        evidenceNotes: "",
       },
     ]);
   };
