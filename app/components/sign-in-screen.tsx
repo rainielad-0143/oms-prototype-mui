@@ -4,6 +4,7 @@ import { Box, Divider, Stack, Typography } from "@mui/material";
 import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { CARD_SHADOW } from "@/lib/theme/shadows";
+import { OmsLogo } from "@/app/components/layout/oms-logo";
 
 // Prototype login palette (evergreen). Matched 1:1 to prototype/styles.css
 // `.auth*` / `.google-btn` tokens so the mocked login looks identical.
@@ -65,14 +66,12 @@ export const ContentClip = (): React.JSX.Element => {
         spacing={0}
         sx={{ position: "relative", zIndex: 1, width: 1, maxWidth: 460, alignItems: "center", textAlign: "center" }}
       >
-        <Typography component="span" sx={{ fontSize: 46, lineHeight: 1, color: ACCENT }}>
-          ◆
-        </Typography>
+        <OmsLogo sx={{ fontSize: 46, color: ACCENT }} />
         <Typography
           component="p"
           sx={{ mt: "12px", fontSize: "13px", fontWeight: 600, color: MUTED }}
         >
-          Sun PH Objective Monitoring System (OBS)
+          SUN* PH Objective Management System (OMS)
         </Typography>
         <Typography
           component="h1"

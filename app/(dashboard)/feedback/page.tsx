@@ -45,7 +45,7 @@ export default function FeedbackPage() {
   // raced by the default "employee" role on a hard refresh.
   useEffect(() => {
     if (hydrated && role !== "leader") {
-      router.replace("/my-feedback");
+      router.replace("/objectives");
     }
   }, [hydrated, role, router]);
 

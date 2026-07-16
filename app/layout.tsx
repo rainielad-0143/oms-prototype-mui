@@ -10,7 +10,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "OBS — Sign in",
+  title: "SUN* PH Objective Management System (OMS)",
   description: "Performance management, minus the busywork.",
 };
 

@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Box, Button, List, ListItemButton, ListItemIcon, ListItemText, Stack, Typography } from "@mui/material";
+import { Box, Button, Divider, List, ListItemButton, ListItemIcon, ListItemText, Stack, Typography } from "@mui/material";
 import LogoutIcon from "@mui/icons-material/Logout";
 import { NAV_ITEMS } from "./nav-config";
+import { OmsLogo } from "./oms-logo";
 import { useRole } from "@/app/providers/role-provider";
 
 export const SIDEBAR_WIDTH = 232;
@@ -35,11 +36,9 @@ export function Sidebar({ onNavigate }: SidebarProps) {
     <Stack sx={{ height: "100%", width: "100%", px: 1.75, py: 2.25, justifyContent: "space-between" }}>
       <Box>
         <Stack direction="row" spacing={1.25} sx={{ alignItems: "flex-start", px: 1, pb: 2.5 }}>
-          <Typography component="span" sx={{ color: "secondary.main", fontSize: 20, lineHeight: 1, flexShrink: 0 }}>
-            ◆
-          </Typography>
+          <OmsLogo sx={{ color: "primary.main", fontSize: 22, flexShrink: 0 }} />
           <Typography sx={{ fontWeight: 700, fontSize: 13, lineHeight: 1.25, letterSpacing: 0 }}>
-            Sun PH Objective Monitoring System (OBS)
+            SUN* PH Objective Management System (OMS)
           </Typography>
         </Stack>
         <Typography
@@ -60,8 +59,9 @@ export function Sidebar({ onNavigate }: SidebarProps) {
             const active = pathname === item.href;
             const Icon = item.icon;
             return (
-              <ListItemButton
-                key={item.href}
+              <Box component="li" key={item.href} sx={{ listStyle: "none" }}>
+                {item.dividerBefore && <Divider sx={{ my: 0.75 }} />}
+                <ListItemButton
                 component={Link}
                 href={item.href}
                 onClick={onNavigate}
@@ -85,8 +85,9 @@ export function Sidebar({ onNavigate }: SidebarProps) {
                 <ListItemIcon sx={{ minWidth: 30, color: "inherit" }}>
                   <Icon fontSize="small" />
                 </ListItemIcon>
-                <ListItemText primary={item.label} />
-              </ListItemButton>
+                  <ListItemText primary={item.label} />
+                </ListItemButton>
+              </Box>
             );
           })}
         </List>
