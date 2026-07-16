@@ -5,6 +5,7 @@ import { ThemeModeProvider } from "./theme-mode-provider";
 import { RoleProvider } from "./role-provider";
 import { ObjectivesSessionProvider } from "./objectives-session-provider";
 import { FeedbackSessionProvider } from "./feedback-session-provider";
+import { PeerReviewSessionProvider } from "./peer-review-session-provider";
 
 type AppProvidersProps = {
   children: React.ReactNode;
@@ -16,7 +17,9 @@ export const AppProviders = ({ children }: AppProvidersProps) => {
     <ThemeModeProvider>
       <RoleProvider>
         <ObjectivesSessionProvider>
-          <FeedbackSessionProvider>{children}</FeedbackSessionProvider>
+          <FeedbackSessionProvider>
+            <PeerReviewSessionProvider>{children}</PeerReviewSessionProvider>
+          </FeedbackSessionProvider>
         </ObjectivesSessionProvider>
       </RoleProvider>
     </ThemeModeProvider>

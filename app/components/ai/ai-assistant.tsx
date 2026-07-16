@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Box, Button, Paper, Stack, Typography } from "@mui/material";
 import Grid from "@mui/material/Grid";
 import { AiChat } from "@/app/components/ai/ai-chat";
+import { AiInsightsCard } from "@/app/components/ai/ai-insights-card";
 import { ReportDialog } from "@/app/components/ai/report-dialog";
 import { CheckList } from "@/app/components/ui/check-list";
 import { SectionCard } from "@/app/components/ui/section-card";
@@ -24,12 +25,9 @@ export function AiAssistant({ role }: AiAssistantProps) {
   const [selectedReport, setSelectedReport] = useState<string | null>(null);
 
   const reportList = isLeader ? AI.reports : AI.employeeReports;
-  const feedbackTitle = isLeader ? "✦ AI Suggested Feedback" : "✦ Your Strengths & Focus Areas";
   const scopeHint = isLeader ? undefined : "Scoped to your own data";
 
   const reasonItems = AI.progress.reasons.map((text) => ({ text, done: true }));
-  const strengthItems = AI.feedback.strengths.map((text) => ({ text, done: true }));
-  const improvementItems = AI.feedback.improvements.map((text) => ({ text, done: false }));
 
   return (
     <>
@@ -67,30 +65,7 @@ export function AiAssistant({ role }: AiAssistantProps) {
               </Stack>
             </SectionCard>
 
-            <SectionCard title={feedbackTitle}>
-              <Grid container spacing={2.5}>
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <Typography
-                    variant="interSemiBoldUpper"
-                    color="text.secondary"
-                    sx={{ letterSpacing: "0.04em" }}
-                  >
-                    Strengths
-                  </Typography>
-                  <CheckList items={strengthItems} />
-                </Grid>
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <Typography
-                    variant="interSemiBoldUpper"
-                    color="text.secondary"
-                    sx={{ letterSpacing: "0.04em" }}
-                  >
-                    Improvement Areas
-                  </Typography>
-                  <CheckList items={improvementItems} />
-                </Grid>
-              </Grid>
-            </SectionCard>
+            <AiInsightsCard role={role} />
 
             <SectionCard title="✦ AI Report Generation">
               <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1 }}>

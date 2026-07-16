@@ -10,9 +10,18 @@ import { EMPLOYEES } from "./employees";
 import { pctStatus, objAchieved } from "./objective-status";
 import type { Employee, Objective, ObjectiveCategory, ObjectiveStatus } from "@/lib/types";
 
-/** Objectives owned by the given person's display name, optionally scoped to one period. */
+/**
+ * Objectives owned by the given person's display name, optionally scoped to
+ * one period. Excludes archived objectives — mirrors the prototype's `mine`
+ * (`views-objectives.js`) and its analytics/admin equivalents, which all
+ * filter `!o.archived` before computing scores or lists. Use the raw
+ * `objectives` array directly if archived items are specifically needed
+ * (e.g. the Archived section on My Objectives).
+ */
 export function objectivesByOwner(objectives: Objective[], name: string, period?: string): Objective[] {
-  return objectives.filter((o) => o.owner === name && (period === undefined || o.period === period));
+  return objectives.filter(
+    (o) => o.owner === name && !o.archived && (period === undefined || o.period === period),
+  );
 }
 
 /** Objectives scoped to a single half-year period. */
@@ -32,12 +41,25 @@ export function countByCategory(
   period: string,
   category: ObjectiveCategory,
 ): number {
-  return objectives.filter((o) => o.owner === owner && o.period === period && o.category === category).length;
+  // Excludes archived — mirrors the prototype, where archived objectives no
+  // longer occupy a personal/organization cap slot.
+  return objectives.filter(
+    (o) => o.owner === owner && o.period === period && o.category === category && !o.archived,
+  ).length;
 }
 
 /** All employees belonging to a department. */
 export function getTeam(dept: string): Employee[] {
   return EMPLOYEES.filter((e) => e.dept === dept);
+}
+
+/**
+ * Employees assigned to `leaderName` for evaluation — driven by Admin ▸ Users
+ * → Assign Evaluator (`Employee.evaluators`). Excludes the leader themselves.
+ * Port of prototype `assignedList` (views-reviews.js).
+ */
+export function employeesAssignedTo(leaderName: string): Employee[] {
+  return EMPLOYEES.filter((e) => e.name !== leaderName && (e.evaluators ?? []).includes(leaderName));
 }
 
 /** Top `n` employees by score, descending. */

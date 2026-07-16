@@ -3,6 +3,7 @@ import { ProgressBar, type ProgressBarTone } from "@/app/components/ui/progress-
 import { StatusChip } from "@/app/components/ui/status-chip";
 import { objAchieved, pctStatus } from "@/lib/data/objective-status";
 import type { Objective, ObjectiveStatus } from "@/lib/types";
+import { EmptyStateText } from "@/lib/theme/components";
 
 export type ObjectiveProgressRowsProps = {
   objectives: Objective[];
@@ -24,11 +25,7 @@ export function statusToTone(status: ObjectiveStatus): ProgressBarTone {
  */
 export function ObjectiveProgressRows({ objectives }: ObjectiveProgressRowsProps) {
   if (objectives.length === 0) {
-    return (
-      <Typography sx={{ color: "text.secondary", textAlign: "center", py: 4 }}>
-        No objectives yet
-      </Typography>
-    );
+    return <EmptyStateText sx={{ py: 4 }}>No objectives yet</EmptyStateText>;
   }
 
   return (

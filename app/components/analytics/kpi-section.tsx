@@ -7,6 +7,7 @@ import { Badge, type BadgeTone } from "@/app/components/ui/badge";
 import { ProgressBar, type ProgressBarTone } from "@/app/components/ui/progress-bar";
 import { KPIS } from "@/lib/data";
 import type { Kpi, KpiScope } from "@/lib/types";
+import { SectionHeading } from "@/lib/theme/components";
 
 type KpiStat = {
   attain: number;
@@ -93,9 +94,7 @@ export function KpiSection({ scope }: { scope: KpiScope }) {
   return (
     <Stack spacing={1.5}>
       <Box>
-        <Typography variant="interSemiBold" component="h2">
-          KPIs
-        </Typography>
+        <SectionHeading>KPIs</SectionHeading>
         <Typography variant="body2" color="text.secondary">
           Definition · measurement · threshold tracking
         </Typography>

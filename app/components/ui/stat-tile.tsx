@@ -1,4 +1,5 @@
-import { Box, Paper, Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
+import { DashboardCard } from "@/lib/theme/components";
 
 export type StatTileProps = {
   label: string;
@@ -10,14 +11,7 @@ export type StatTileProps = {
 /** Replaces prototype `UI.statTile` / `.stat-tile`. Server-safe (no hooks). */
 export function StatTile({ label, value, delta, up }: StatTileProps) {
   return (
-    <Paper
-      variant="outlined"
-      sx={{
-        p: 2.25,
-        borderColor: "divider",
-        boxShadow: "0 1px 2px rgba(20,22,40,.04), 0 4px 16px rgba(20,22,40,.05)",
-      }}
-    >
+    <DashboardCard>
       <Typography
         variant="interSemiBoldUpper"
         color="text.secondary"
@@ -52,7 +46,7 @@ export function StatTile({ label, value, delta, up }: StatTileProps) {
           {up ? "▲" : "▼"} {delta}
         </Box>
       )}
-    </Paper>
+    </DashboardCard>
   );
 }
 

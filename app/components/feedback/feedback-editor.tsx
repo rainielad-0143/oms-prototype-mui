@@ -3,6 +3,7 @@ import { CheckList } from "@/app/components/ui/check-list";
 import { SectionCard } from "@/app/components/ui/section-card";
 import { buildInsights } from "@/lib/data/feedback-insights";
 import type { Objective } from "@/lib/types";
+import { EmptyStateText } from "@/lib/theme/components";
 
 export type FeedbackEditorProps = {
   subjectName: string;
@@ -44,9 +45,7 @@ export function FeedbackEditor({
             </Typography>
           </>
         ) : (
-          <Typography sx={{ color: "text.secondary", textAlign: "center", py: 2.75 }}>
-            No objective data available for {subjectName} yet.
-          </Typography>
+          <EmptyStateText sx={{ py: 2.75 }}>No objective data available for {subjectName} yet.</EmptyStateText>
         )
       ) : (
         <Box sx={{ py: 2.75, px: 2.75, textAlign: "center" }}>

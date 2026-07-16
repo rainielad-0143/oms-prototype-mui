@@ -8,20 +8,21 @@ import { useToast } from "@/app/components/ui/app-dialog";
 import { ReportCard } from "@/app/components/reports/report-card";
 import { ReportDraftDialog } from "@/app/components/reports/report-draft-dialog";
 import { useRole } from "@/app/providers/role-provider";
-import { PERIOD, REPORT_SETS } from "@/lib/data";
+import { PERIOD, LEADER_REPORTS } from "@/lib/data";
 import type { ReportFormat } from "@/lib/data/reports";
+import { PageStack, SectionHeading } from "@/lib/theme/components";
 
 /**
- * Reports & Export — role-scoped report catalog with mocked generate/export
- * actions. Port of prototype `Views.reports(role)` in views-reports.js.
- * Available to every role (not leader-gated).
+ * Reports & Export — mocked generate/export actions. Port of prototype
+ * `Views.reports(role)` in views-reports.js. Leader-only: `AppShell` redirects
+ * employees to `/objectives` before this page ever renders.
  */
 export default function ReportsPage() {
   const { role } = useRole();
   const { showToast, toastElement } = useToast();
   const [draftReport, setDraftReport] = useState<string | null>(null);
 
-  const reports = REPORT_SETS[role] ?? REPORT_SETS.employee;
+  const reports = LEADER_REPORTS;
   const scope = role === "leader" ? "team & personal" : "your own";
 
   const handleExport = (name: string, format: ReportFormat) => {
@@ -29,11 +30,9 @@ export default function ReportsPage() {
   };
 
   return (
-    <Stack spacing={2}>
+    <PageStack spacing={2}>
       <Stack spacing={0.25}>
-        <Typography variant="interSemiBold" component="h2">
-          Reports &amp; Export
-        </Typography>
+        <SectionHeading>Reports &amp; Export</SectionHeading>
         <Typography variant="body2" color="text.secondary">
           Generate and export {scope} reports · {PERIOD}
         </Typography>
@@ -53,6 +52,6 @@ export default function ReportsPage() {
 
       <ReportDraftDialog reportName={draftReport} onClose={() => setDraftReport(null)} onExport={handleExport} />
       {toastElement}
-    </Stack>
+    </PageStack>
   );
 }

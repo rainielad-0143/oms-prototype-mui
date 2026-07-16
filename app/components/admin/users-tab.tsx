@@ -14,25 +14,25 @@ import { Tag } from "@/app/components/ui/tag";
 import { Badge } from "@/app/components/ui/badge";
 import { StatusBadge } from "@/app/components/admin/admin-shared";
 import type { Employee } from "@/lib/types";
+import { SectionHeading } from "@/lib/theme/components";
 
 export type UsersTabProps = {
   users: Employee[];
-  onManage: (id: number) => void;
+  onAssignEvaluator: (id: number) => void;
   onSync: () => void;
 };
 
 /**
- * Users tab — identity (name/email/manager) is Central-DB-owned (read-only);
- * OBS manages access role, department, and status. Port of prototype `usersTab`.
+ * Users tab — identity, role, department, and status are Central-DB-owned
+ * (read-only); OMS only assigns each user's evaluator(s). Port of prototype
+ * `usersTab`.
  */
-export function UsersTab({ users, onManage, onSync }: UsersTabProps) {
+export function UsersTab({ users, onAssignEvaluator, onSync }: UsersTabProps) {
   return (
     <Stack spacing={1.5}>
       <Stack direction="row" sx={{ alignItems: "flex-start", justifyContent: "space-between" }}>
         <Stack spacing={0.25}>
-          <Typography variant="interSemiBold" component="h2">
-            Users
-          </Typography>
+          <SectionHeading>Users</SectionHeading>
           <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
             <Typography variant="body2" color="text.secondary">
               {users.length} users ·
@@ -45,7 +45,8 @@ export function UsersTab({ users, onManage, onSync }: UsersTabProps) {
         </Button>
       </Stack>
       <Typography variant="body2" color="text.secondary">
-        Identity (name, email, manager) is owned by the Central DB. OBS manages access role, department, and status.
+        Identity, role, department, and status are owned by the Central DB (read-only here). OMS assigns which
+        leader(s) evaluate each user.
       </Typography>
       <SectionCard>
         <Table size="small">
@@ -53,23 +54,31 @@ export function UsersTab({ users, onManage, onSync }: UsersTabProps) {
             <TableRow>
               <TableCell>User</TableCell>
               <TableCell>Department</TableCell>
-              <TableCell>Manager</TableCell>
-              <TableCell>OBS Role</TableCell>
+              <TableCell>Evaluator</TableCell>
+              <TableCell>OMS Role</TableCell>
               <TableCell>Status</TableCell>
               <TableCell />
             </TableRow>
           </TableHead>
           <TableBody>
             {users.map((u) => (
-              <TableRow key={u.id} hover sx={{ cursor: "pointer" }} onClick={() => onManage(u.id)}>
+              <TableRow key={u.id} hover sx={{ cursor: "pointer" }} onClick={() => onAssignEvaluator(u.id)}>
                 <TableCell>
                   <PersonCell name={u.name} sub={u.email} />
                 </TableCell>
                 <TableCell>{u.dept}</TableCell>
                 <TableCell>
-                  <Typography variant="body2" color="text.secondary">
-                    {u.manager || "—"}
-                  </Typography>
+                  {u.evaluators?.length ? (
+                    <Stack direction="row" spacing={0.5} sx={{ flexWrap: "wrap", rowGap: 0.5 }}>
+                      {u.evaluators.map((name) => (
+                        <Tag key={name}>{name}</Tag>
+                      ))}
+                    </Stack>
+                  ) : (
+                    <Typography variant="body2" color="text.secondary">
+                      —
+                    </Typography>
+                  )}
                 </TableCell>
                 <TableCell>
                   <Tag>{u.obsRole === "leader" ? "Leader" : "Employee"}</Tag>
@@ -82,10 +91,10 @@ export function UsersTab({ users, onManage, onSync }: UsersTabProps) {
                     size="small"
                     onClick={(e) => {
                       e.stopPropagation();
-                      onManage(u.id);
+                      onAssignEvaluator(u.id);
                     }}
                   >
-                    Manage
+                    Assign Evaluator
                   </Button>
                 </TableCell>
               </TableRow>

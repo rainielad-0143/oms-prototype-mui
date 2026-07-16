@@ -3,6 +3,8 @@
 import { Box, Divider, Stack, Typography } from "@mui/material";
 import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { CARD_SHADOW } from "@/lib/theme/shadows";
+import { OmsLogo } from "@/app/components/layout/oms-logo";
 
 // Prototype login palette (evergreen). Matched 1:1 to prototype/styles.css
 // `.auth*` / `.google-btn` tokens so the mocked login looks identical.
@@ -14,7 +16,7 @@ const FAINT = "#9aa89c";
 const TEXT = "#2b302c";
 const BORDER = "#e8eee7";
 const ACCENT_SOFT = "#e9f4dc";
-const BTN_SHADOW = "0 1px 2px rgba(20,22,40,.04), 0 4px 16px rgba(20,22,40,.05)";
+const BTN_SHADOW = CARD_SHADOW;
 
 /**
  * Mocked, centered single-button sign-in — port of prototype `login.html`
@@ -64,14 +66,12 @@ export const ContentClip = (): React.JSX.Element => {
         spacing={0}
         sx={{ position: "relative", zIndex: 1, width: 1, maxWidth: 460, alignItems: "center", textAlign: "center" }}
       >
-        <Typography component="span" sx={{ fontSize: 46, lineHeight: 1, color: ACCENT }}>
-          ◆
-        </Typography>
+        <OmsLogo size={104} />
         <Typography
           component="p"
           sx={{ mt: "12px", fontSize: "13px", fontWeight: 600, color: MUTED }}
         >
-          Sun PH Objective Monitoring System (OBS)
+          SUN* PH Objective Management System (OMS)
         </Typography>
         <Typography
           component="h1"
