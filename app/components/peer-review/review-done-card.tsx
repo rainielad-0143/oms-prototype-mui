@@ -18,7 +18,10 @@ export function ReviewDoneCard({ review }: ReviewDoneCardProps) {
   return (
     <SectionCard>
       <Stack direction="row" spacing={1} sx={{ alignItems: "center", justifyContent: "space-between" }}>
-        <PersonCell name={review.subject} sub={review.projectName} />
+        <PersonCell
+          name={review.subject}
+          sub={review.projectName ? `Project · ${review.projectName}` : undefined}
+        />
         <Badge tone="blue" label="Completed" />
       </Stack>
     </SectionCard>

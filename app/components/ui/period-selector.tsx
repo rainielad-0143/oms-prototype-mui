@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, IconButton, MenuItem, Stack, TextField, Tooltip, Typography } from "@mui/material";
+import { Box, Button, IconButton, MenuItem, Stack, TextField, Tooltip, Typography } from "@mui/material";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { AppDialog } from "@/app/components/ui/app-dialog";
@@ -82,13 +82,17 @@ export function PeriodSelector({
           <ChevronRightIcon fontSize="small" />
         </IconButton>
         {canStartNew && isLatest && (
-          <Tooltip title={startNewDisabled ? startNewDisabledReason : ""}>
-            <span>
-              <Button size="small" variant="outlined" disabled={startNewDisabled} onClick={() => setConfirmOpen(true)}>
-                + New half-year
-              </Button>
-            </span>
-          </Tooltip>
+          <>
+            {/* Spacer eats the remaining width so the action sits at the row's right edge (matches the prototype). */}
+            <Box sx={{ flexGrow: 1 }} />
+            <Tooltip title={startNewDisabled ? startNewDisabledReason : ""}>
+              <span>
+                <Button size="small" variant="outlined" disabled={startNewDisabled} onClick={() => setConfirmOpen(true)}>
+                  + New half-year
+                </Button>
+              </span>
+            </Tooltip>
+          </>
         )}
       </Stack>
 

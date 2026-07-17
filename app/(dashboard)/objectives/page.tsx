@@ -1,16 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
+import EditIcon from "@mui/icons-material/Edit";
 import { ObjectiveAssessmentCard } from "@/app/components/objectives/objective-assessment-card";
 import { CreateObjectiveDialog } from "@/app/components/objectives/create-objective-dialog";
 import { KeyResultsDialog } from "@/app/components/objectives/key-results-dialog";
 import { ArchivedObjectiveRow } from "@/app/components/objectives/archived-objective-row";
 import { SectionCard } from "@/app/components/ui/section-card";
 import { PeriodSelector } from "@/app/components/ui/period-selector";
+
 import {
   PageStack,
   SectionHeading,
@@ -66,6 +69,16 @@ export default function ObjectivesPage() {
   const [editingMission, setEditingMission] = useState(false);
   const [missionDraft, setMissionDraft] = useState("");
   const [showArchived, setShowArchived] = useState(false);
+  // Progressive disclosure: objective cards start collapsed; ids here are open.
+  const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
+
+  const toggleExpanded = (id: number) =>
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
 
   const handleChangePeriod = (next: string) => {
     setEditingMission(false);
@@ -77,7 +90,8 @@ export default function ObjectivesPage() {
   // the Archived section below reads the raw array to surface them separately.
   const mine = objectivesByOwner(objectives, currentUser.name, viewedPeriod);
   const archivedMine = objectives.filter(
-    (o) => o.owner === currentUser.name && o.period === viewedPeriod && o.archived,
+    (o) =>
+      o.owner === currentUser.name && o.period === viewedPeriod && o.archived,
   );
   const org = objectivesByCategory(mine, "organization");
   const personal = objectivesByCategory(mine, "personal");
@@ -122,21 +136,24 @@ export default function ObjectivesPage() {
         </SectionCard>
       ) : (
         items.map((o) => (
-          <ObjectiveAssessmentCard
-            key={o.id}
-            objective={o}
-            currentPeriod={period}
-            onSaveSelf={setSelfAssessment}
-            onChangeKeyResultCurrent={setKeyResultCurrent}
-            onEditKeyResults={setEditKrObjective}
-            onAddProof={addProof}
-            onRemoveProof={removeProof}
-            onToggleEvidenceCurated={toggleEvidenceCurated}
-            onRemoveEvidence={removeEvidence}
-            onAttachEvidence={attachEvidence}
-            onEditEvidenceRequirements={setEvidenceRequirements}
-            onArchive={archiveObjective}
-          />
+          <Box key={o.id} id={`objective-${o.id}`} sx={{ scrollMarginTop: 16 }}>
+            <ObjectiveAssessmentCard
+              objective={o}
+              currentPeriod={period}
+              expanded={expandedIds.has(o.id)}
+              onToggleExpanded={() => toggleExpanded(o.id)}
+              onSaveSelf={setSelfAssessment}
+              onChangeKeyResultCurrent={setKeyResultCurrent}
+              onEditKeyResults={setEditKrObjective}
+              onAddProof={addProof}
+              onRemoveProof={removeProof}
+              onToggleEvidenceCurated={toggleEvidenceCurated}
+              onRemoveEvidence={removeEvidence}
+              onAttachEvidence={attachEvidence}
+              onEditEvidenceRequirements={setEvidenceRequirements}
+              onArchive={archiveObjective}
+            />
+          </Box>
         ))
       )}
     </Stack>
@@ -174,6 +191,33 @@ export default function ObjectivesPage() {
         </Typography>
       )}
 
+      {(isCurrent || mine.length > 0) && (
+        <Stack
+          direction={{ xs: "column", md: "row" }}
+          spacing={2}
+          sx={{ alignItems: "stretch" }}
+        >
+          {mine.length > 0 && (
+            <Box
+              sx={{
+                flex: { md: 1 },
+                minWidth: 0,
+                display: "flex",
+                "& > *": { flex: 1 },
+              }}
+            >
+              <ScoreCard
+                title="Final Overall Score"
+                subtitle="Average achievement across your objectives this half-year."
+                score={overallScore}
+                status={overallStatus}
+                count={mine.length}
+              />
+            </Box>
+          )}
+        </Stack>
+      )}
+
       <SectionCard
         title="Mission Statement"
         action={`${viewedPeriod} · one sentence`}
@@ -200,21 +244,17 @@ export default function ObjectivesPage() {
               {mission || "—"}
             </Typography>
             {isCurrent && (
-              <Button size="small" onClick={startEditMission}>
-                ✎ Edit
+              <Button
+                size="small"
+                startIcon={<EditIcon />}
+                onClick={startEditMission}
+              >
+                Edit
               </Button>
             )}
           </Stack>
         )}
       </SectionCard>
-
-      <ScoreCard
-        title="Final Overall Score"
-        subtitle="Average achievement across your objectives this half-year."
-        score={overallScore}
-        status={overallStatus}
-        count={mine.length}
-      />
 
       {renderSection(
         "Organization Objectives",
@@ -227,7 +267,12 @@ export default function ObjectivesPage() {
         <Stack
           direction="row"
           spacing={2}
-          sx={{ alignItems: "center", justifyContent: "space-between" }}
+          sx={{
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            rowGap: 1,
+          }}
         >
           <Stack spacing={0.25}>
             <SectionHeading>Personal Objectives</SectionHeading>
@@ -240,6 +285,7 @@ export default function ObjectivesPage() {
               variant="contained"
               onClick={() => setCreateOpen(true)}
               disabled={personalCapped}
+              sx={{ flexShrink: 0 }}
             >
               + Add Personal Objective
             </Button>
@@ -251,17 +297,24 @@ export default function ObjectivesPage() {
           </SectionCard>
         ) : (
           personal.map((o) => (
-            <ObjectiveAssessmentCard
+            <Box
               key={o.id}
-              objective={o}
-              currentPeriod={period}
-              onSaveSelf={setSelfAssessment}
-              onChangeKeyResultCurrent={setKeyResultCurrent}
-              onEditKeyResults={setEditKrObjective}
-              onAddProof={addProof}
-              onRemoveProof={removeProof}
-              onArchive={archiveObjective}
-            />
+              id={`objective-${o.id}`}
+              sx={{ scrollMarginTop: 16 }}
+            >
+              <ObjectiveAssessmentCard
+                objective={o}
+                currentPeriod={period}
+                expanded={expandedIds.has(o.id)}
+                onToggleExpanded={() => toggleExpanded(o.id)}
+                onSaveSelf={setSelfAssessment}
+                onChangeKeyResultCurrent={setKeyResultCurrent}
+                onEditKeyResults={setEditKrObjective}
+                onAddProof={addProof}
+                onRemoveProof={removeProof}
+                onArchive={archiveObjective}
+              />
+            </Box>
           ))
         )}
       </Stack>
@@ -278,7 +331,11 @@ export default function ObjectivesPage() {
           {showArchived && (
             <Stack spacing={1}>
               {archivedMine.map((o) => (
-                <ArchivedObjectiveRow key={o.id} objective={o} onRestore={restoreObjective} />
+                <ArchivedObjectiveRow
+                  key={o.id}
+                  objective={o}
+                  onRestore={restoreObjective}
+                />
               ))}
             </Stack>
           )}

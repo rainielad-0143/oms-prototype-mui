@@ -6,7 +6,12 @@ import AccordionDetails from "@mui/material/AccordionDetails";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import Collapse from "@mui/material/Collapse";
 import Divider from "@mui/material/Divider";
+import IconButton from "@mui/material/IconButton";
+import Tooltip from "@mui/material/Tooltip";
+import ArchiveOutlinedIcon from "@mui/icons-material/ArchiveOutlined";
+import EditIcon from "@mui/icons-material/Edit";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -44,6 +49,17 @@ export type ObjectiveAssessmentCardProps = {
   onEditEvidenceRequirements?: (objId: number, input: EditEvidenceRequirementsInput) => void;
   /** Owner archives this objective (only offered for the current period). */
   onArchive?: (objId: number) => void;
+  /**
+   * Progressive disclosure: when `false`, the card shows only its compact
+   * summary (status + primary "Evaluate" action); the full detail is revealed
+   * on expand. Defaults to `true` (fully expanded) for standalone consumers.
+   */
+  expanded?: boolean;
+  /**
+   * Toggles disclosure. When omitted the card is always expanded and the
+   * expand control is hidden (backward-compatible for non-collapsible uses).
+   */
+  onToggleExpanded?: () => void;
 };
 
 /**
@@ -69,6 +85,8 @@ export function ObjectiveAssessmentCard({
   onAttachEvidence,
   onEditEvidenceRequirements,
   onArchive,
+  expanded = true,
+  onToggleExpanded,
 }: ObjectiveAssessmentCardProps) {
   const { role } = useRole();
   const achieved = objAchieved(objective);
@@ -100,24 +118,63 @@ export function ObjectiveAssessmentCard({
       title={objective.title}
       hint={`${objective.period} · 🎯 Target ${targetLabel}`}
       action={
-        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+        <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
           <Badge
             tone={evaluated ? "green" : "gray"}
             label={`${evaluated ? "Evaluated" : "In progress"} · ${achieved}%`}
           />
           {canArchive && (
-            <Button
+            <Tooltip title="Archive this objective">
+              <IconButton
+                size="small"
+                aria-label="Archive this objective"
+                onClick={() => onArchive?.(objective.id)}
+              >
+                <ArchiveOutlinedIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          )}
+          {onToggleExpanded && (
+            <IconButton
               size="small"
-              onClick={() => onArchive?.(objective.id)}
-              title="Archive this objective"
-              sx={{ minWidth: 0, px: 1 }}
+              aria-label={expanded ? "Collapse objective" : "Expand objective"}
+              aria-expanded={expanded}
+              onClick={onToggleExpanded}
+              sx={{
+                transition: (theme) => theme.transitions.create("transform"),
+                transform: expanded ? "rotate(180deg)" : "none",
+              }}
             >
-              🗄
-            </Button>
+              <ExpandMoreIcon fontSize="small" />
+            </IconButton>
           )}
         </Stack>
       }
     >
+      {!expanded && (
+        <Stack
+          direction="row"
+          spacing={1}
+          sx={{ alignItems: "center", justifyContent: "space-between" }}
+        >
+          <Typography variant="body2" color="text.secondary" noWrap sx={{ minWidth: 0 }}>
+            {evaluated ? mgrSummary : selfSummary}
+          </Typography>
+          {canEdit && (
+            <Button
+              size="small"
+              variant="contained"
+              startIcon={<EditIcon />}
+              onClick={() => setEvalOpen(true)}
+              sx={{ flexShrink: 0 }}
+            >
+              Evaluate
+            </Button>
+          )}
+        </Stack>
+      )}
+
+      <Collapse in={expanded} unmountOnExit>
       <Stack spacing={1.5}>
         <Typography variant="body2" color="text.secondary">
           {objective.description}
@@ -156,8 +213,13 @@ export function ObjectiveAssessmentCard({
               <KeyResultList keyResults={objective.keyResults} />
               {canEdit ? (
                 <Stack direction="row" spacing={1} sx={{ mt: 1.5 }}>
-                  <Button size="small" variant="contained" onClick={() => setEvalOpen(true)}>
-                    ✎ Evaluate
+                  <Button
+                    size="small"
+                    variant="contained"
+                    startIcon={<EditIcon />}
+                    onClick={() => setEvalOpen(true)}
+                  >
+                    Evaluate
                   </Button>
                   {onEditKeyResults && (
                     <Button size="small" onClick={() => onEditKeyResults(objective)}>
@@ -228,6 +290,7 @@ export function ObjectiveAssessmentCard({
           onEditRequirements={(input) => onEditEvidenceRequirements?.(objective.id, input)}
         />
       </Stack>
+      </Collapse>
 
       <SelfEvalDialog
         objective={evalOpen ? objective : null}

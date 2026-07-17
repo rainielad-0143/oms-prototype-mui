@@ -73,6 +73,9 @@ export function ToReviewTab({ reviews, currentUserName, cycleId, onWriteReview }
         groups.map(([projectName, items]) => (
           <Stack key={projectName} spacing={1.5}>
             <Typography variant="interSemiBold" sx={{ fontSize: 14 }}>
+              <Typography component="span" variant="body2" color="text.secondary">
+                Project ·{" "}
+              </Typography>
               {projectName}
             </Typography>
             <Stack spacing={1.5}>

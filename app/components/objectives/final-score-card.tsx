@@ -34,40 +34,28 @@ export default function ScoreCard({
   count,
 }: ScoreCardProps) {
   return (
-    <Card elevation={1} sx={{ p: 2, borderRadius: 1 }}>
-      <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-        {/* Left */}
-        <Box>
-          <Box sx={{ display: "flex", gap: 2, alignItems: "baseline" }}>
-            <SectionHeading>{title}</SectionHeading>
-            <Typography variant="body2" color="text.secondary">
-              computed from {count} objective{count === 1 ? "" : "s"}
-            </Typography>
-          </Box>
+    <Card
+      elevation={1}
+      sx={{ p: 2, borderRadius: 1, height: "100%", display: "flex", flexDirection: "column" }}
+    >
+      {/* Header */}
+      <SectionHeading>{title}</SectionHeading>
+      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
+        {subtitle}
+      </Typography>
 
-          <Typography variant="body2" color="text.secondary">
-            {subtitle}
-          </Typography>
-        </Box>
-
-        {/* Right */}
-        <Box
-          sx={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "flex-end",
-            gap: 0.5,
-          }}
-        >
-          <Typography sx={{ fontSize: "1.5rem", fontWeight: 800, lineHeight: 1 }}>
+      {/* Score block — pushed to the bottom so it aligns across the row */}
+      <Box sx={{ mt: "auto", pt: 2 }}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 1 }}>
+          <Typography sx={{ fontSize: "2rem", fontWeight: 800, lineHeight: 1 }}>
             {score}%
           </Typography>
           <StatusChip status={status} />
         </Box>
-      </Box>
-
-      <Box sx={{ mt: 1.5 }}>
         <ProgressBar value={score} tone={PROGRESS_TONE[status]} />
+        <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: "block" }}>
+          computed from {count} objective{count === 1 ? "" : "s"}
+        </Typography>
       </Box>
     </Card>
   );
